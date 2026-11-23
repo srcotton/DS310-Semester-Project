@@ -166,8 +166,9 @@ ggplot(data = proteins, mapping = aes(x = subunit_type,
        y = "Count", 
        title = "Distribution of Subunit Types",
        fill = NULL) + 
+  theme_minimal() + 
   theme(legend.position = "none") + 
-  scale_fill_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
+  scale_fill_manual(values = c('palevioletred4', 'palevioletred3', 'palevioletred2', 'palevioletred1'))
 ```
 
 After releveling the `subunit_type` variable to order the subunit types in ascending order (Monomer first with one subunit, Homodimer second with two subunits, and so on) for clarity, I generated a bar chart to display the count of each type of subunit structure within the data set. From this visualization, it appears the Monomer structure has the most observations in this dataset, and the Homotrimer has the least; the Homotetramer type has the second lowest, and the Homodimer type has the second highest, with a dramatic difference in count (when looking at range) between the two highest counts and the two lowest.
@@ -193,6 +194,7 @@ ggplot(proteins, aes(y = Function_Class,
        y = NULL, 
        title = "Distribution of Protein Functions", 
        fill = NULL) + 
+  theme_minimal() + 
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'palevioletred', 'orchid4', 
                                'darkseagreen3', 'dodgerblue4', 'plum3'))
@@ -210,6 +212,7 @@ ggplot(proteins, aes(x = foldseek_family_size)) +
   labs(x = "Family Size",
        y = NULL, 
        title = "Distribution of Family Size of Protein Structures") + 
+  theme_minimal() +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
 
@@ -238,6 +241,7 @@ ggplot(proteins, aes(x = compactness)) +
   labs(x = "Compactness",
        y = NULL, 
        title = "Distribution of Compactness of Protein Structures") + 
+  theme_minimal() +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
 
@@ -265,6 +269,7 @@ ggplot(proteins, aes(x = contact_density_vdw)) +
   labs(x = "Contact Density (in VDW Radii)",
        y = NULL, 
        title = "Distribution of Contact Density in VDW Radii") + 
+  theme_minimal() +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
 
@@ -294,6 +299,7 @@ ggplot(proteins, aes(x = Surface_Dist_StdDev)) +
   labs(x = "Distance (Std Dev)",
        y = NULL, 
        title = "Distribution of Core-to-Surface Distance Standard Deviation") + 
+  theme_minimal() +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
 
@@ -320,6 +326,7 @@ ggplot(proteins, aes(x = length_full)) +
   labs(x = "Length",
        y = NULL, 
        title = "Distribution of Length of Protein Structure") + 
+  theme_minimal() +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
 
@@ -346,6 +353,7 @@ ggplot(proteins, aes(x = Intrasubunit_HBonds)) +
   labs(x = "Number of Intrasubunit Hydrogen Bonds",
        y = NULL, 
        title = "Distribution of Intrasubunit Hydrogen Bonds in Protein Structure") + 
+  theme_minimal() +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
 
@@ -375,6 +383,7 @@ ggplot(proteins, aes(x = length_full,
        y = NULL, 
        title = "Distribution of Protein Structure Length Across Subunit Types", 
        fill = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -408,6 +417,7 @@ ggplot(proteins, aes(x = surface_area,
        y = NULL, 
        title = "Distribution of Protein Surface Area Across Subunit Types", 
        fill = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -442,6 +452,7 @@ ggplot(proteins, aes(x = Surface_Dist_StdDev,
        title = "Surface Irregularity (Shape) of Protein Across Subunit Type", 
        subtitle = "Measured as the Standard Deviation of Core-to-Surface Distance", 
        fill = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -473,6 +484,7 @@ ggplot(proteins, aes(y = Function_Class,
        y = "Function", 
        title = "Proportion of Subunit Type by Protein Function", 
        fill = "Subunit Type") + 
+  theme_minimal() +
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'palevioletred', 'orchid4')) 
 ```
 
@@ -492,6 +504,7 @@ ggplot(proteins, aes(x = foldseek_family_size,
        y = NULL, 
        title = "Family Size of Protein Structure Across Subunit Type", 
        fill = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -529,6 +542,7 @@ ggplot(proteins, mapping = aes(x = length_full,
        title = "Family Size of Protein Structure by Length", 
        subtitle = "Across Subunit Type",
        color = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_color_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -551,6 +565,7 @@ ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev,
        title = "Family Size of Protein Structure by Surface Irregularity (Shape)",
        subtitle = "Across Subunit Type", 
        color = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_color_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -572,6 +587,7 @@ ggplot(proteins, mapping = aes(x = contact_density_vdw,
        title = "Family Size of Protein Structure by Contact Density (Packedness)",
        subtitle = "Across Subunit Type", 
        color = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_color_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -595,6 +611,7 @@ ggplot(proteins, mapping = aes(x = surf_area_vol_ratio,
        title = "Family Size of Protein Structure by Surface Area to Volume Ratio",
        subtitle = "Across Subunit Type", 
        color = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_color_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -617,6 +634,7 @@ ggplot(proteins, mapping = aes(x = compactness,
        title = "Family Size of Protein Structure by Compactness",
        subtitle = "Across Subunit Type", 
        color = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_color_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
@@ -638,6 +656,7 @@ ggplot(proteins, mapping = aes(x = Intrasubunit_HBonds,
        title = "Family Size of Protein Structure by Intra-subunit Hydrogen Bonds",
        subtitle = "Across Subunit Type", 
        color = NULL) + 
+  theme_minimal() +
   theme(legend.position = "none") + 
   scale_color_manual(values = c('maroon', 'lightskyblue2', 'orchid4', 'palevioletred'))
 ```
