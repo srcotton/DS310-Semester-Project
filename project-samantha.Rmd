@@ -13,7 +13,7 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 
 ## Introduction
 
-Many of the characteristics of humans (and almost every living organism on Earth) are determined by our genetics, such as height, eye color, and hair color. Beyond even our physical characteristics, our genes code for less apparent traits, such as higher risks for certain medical conditions like heart disease or high blood pressure. There is a nearly infinite amount of variation in the human genome that contributes to these different traits and conditions, created by millions of years of evolution. One driving factor in the evolution of our genetics are *mutations*, or changes, in our genetic code, that can be harmful (deleterious), with many of these causing genetic disorders, such as cystic fibrosis or sickle cell disease, through the loss of function of (or wrong expression of) a protein. However, mutations can also have no real, noticeable affect (neutral mutations); these neutral mutations slowly accummulate across populations, and lead to the variations between humans that we see today.
+Many of the characteristics of humans (and almost every living organism on Earth) are determined by genetics, such as height, eye color, and hair color. Beyond even our physical characteristics, our genes code for less apparent traits, such as higher risks for certain medical conditions like heart disease or high blood pressure. There is a nearly infinite amount of variation in the human genome that contributes to these different traits and conditions, created by millions of years of evolution. One driving factor in the evolution of our genetics are *mutations*, or changes, in our genetic code, that can be harmful (deleterious), with many of these causing genetic disorders, such as cystic fibrosis or sickle cell disease, through the loss of function of (or wrong expression of) a protein. However, mutations can also have no real, noticeable affect (neutral mutations); these neutral mutations slowly accummulate across populations, and lead to the variations between humans that we see today.
 
 One of the reasons that neutral mutations can remain in the genome of an organism and be passed down is due to the **mutational robustness** of proteins; **mutational robustness** can be defined (in this instance) as a protein structure's ability to absorb sequence changes, or mutations, without its stability, shape/structure, or function being changed or affected by the mutation. But what characteristics of a protein enable it to have high mutational robustness? How do you quantify mutational robustness? Researchers Srijita Acharaya and Sucharita Dey conducted a recent study to evaluate these questions, and provided public access to their [collected data](https://figshare.com/articles/dataset/_b_Protein_size_geometry_and_oligomeric_state_shape_mutational_robustness_b_/33588613?file=68432056), which I was able to find through [**Figshare.**](https://figshare.com/ndownloader/articles/33588613/versions/1) 
 
@@ -58,6 +58,7 @@ The authors of this dataset, researchers in the field of bioinformatics, have na
 ```{r tidyverse}
 library(tidyverse)
 library(tidymodels)
+library(GGally)
 ```
 
 ```{r reading-in-data}
@@ -193,7 +194,7 @@ ggplot(proteins, aes(y = Function_Class,
        fill = NULL) + 
   theme_minimal() + 
   theme(legend.position = "none") + 
-  scale_fill_manual(values = c('maroon', 'lightskyblue2', 'palevioletred3', 'orchid4', 
+  scale_fill_manual(values = c('maroon', 'lightskyblue2', 'palevioletred3', 'mediumorchid4', 
                                'violetred4', 'dodgerblue4', 'plum3'))
 ```
 
@@ -531,19 +532,17 @@ proteins %>%
 The above summary statistics support these conclusions; the Homotetramer type has the highest median count of family size at 909 similar protein structures, but has the smallest spread (IQR) at 388 similar matches. The Monomer type has the lowest median count of family size at 283 similar matches. The Homodimer type has the largest spread (IQR) at 686.5 similar matches.
 
 
-
-#### **Analysis of Quantitative Variables**
+#### **Analysis of Variables Using Regression Models**
 
 ##### **Family Size by Length**
 
-###### **Monomer**
 
-```{r}
+```{r unfiltrd-mono-scatterplot}
 proteins %>% 
   filter(subunit_type == "Monomer") %>% 
   ggplot(proteins, mapping = aes(x = length_full, 
                                y = foldseek_family_size)) + 
-  geom_point(color = 'maroon') + 
+  geom_point(color = 'maroon', alpha = 0.5) + 
   labs(x = "Length of Structure",
        y = "Family Size (n)", 
        title = "Family Size of Monomer Structure by Length") + 
@@ -551,56 +550,59 @@ proteins %>%
 ```
 
 
-```{r}
+
+```{r filtrd-mono-scatterplot}
 proteins %>% 
   filter(subunit_type == "Monomer",
          length_full < 2000) %>% 
-  ggplot(proteins, mapping = aes(x = log(length_full), 
+  ggplot(proteins, mapping = aes(x = length_full, 
                                y = log(foldseek_family_size))) + 
-  geom_point(color = 'maroon') + 
-  labs(x = "Log(Length) of Structure",
+  geom_point(color = 'maroon', alpha = 0.5) + 
+  labs(x = "Length of Structure (in amount of amino acids)",
        y = "Log(n) of Family Size", 
-       title = "Log Family Size of Monomer Structure by Log(Length)",
+       title = "Log Family Size of Monomer Structure by Length",
        subtitle = "For Length < 2000 amino acids in the sequence") + 
   theme_minimal()  
 ```
 
-###### **Homodimer**
 
-```{r}
+
+```{r unfiltrd-homodim-scatterplot}
 proteins %>% 
   filter(subunit_type == "Homodimer") %>% 
   ggplot(proteins, mapping = aes(x = length_full, 
                                y = foldseek_family_size)) + 
-  geom_point(color = 'lightskyblue2') + 
+  geom_point(color = 'lightskyblue2', alpha = 0.7) + 
   labs(x = "Length of Structure",
        y = "Family Size (n)", 
        title = "Family Size of Homodimer Structure by Length") + 
   theme_minimal()
 ```
 
-```{r}
+
+
+```{r filtrd-homodim-scatterplot}
 proteins %>% 
   filter(subunit_type == "Homodimer",
          length_full < 1500) %>% 
-  ggplot(proteins, mapping = aes(x = log(length_full), 
-                               y = log(foldseek_family_size))) + 
-  geom_point(color = 'lightskyblue2') + 
-  labs(x = "Log(Length) of Structure",
-       y = "Log(n) of Family Size", 
-       title = "Log Family Size of Homodimer Structure by Log(Length)",
+  ggplot(proteins, mapping = aes(x = length_full, 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'lightskyblue2', alpha = 0.7) + 
+  labs(x = "Length of Structure",
+       y = "Family Size (n)", 
+       title = "Family Size of Homodimer Structure by Length",
        subtitle = "For Length < 1500 amino acids in the sequence") + 
   theme_minimal() 
 ```
 
-###### **Homotrimer**
+
 
 ```{r}
 proteins %>% 
   filter(subunit_type == "Homotrimer") %>% 
   ggplot(proteins, mapping = aes(x = length_full, 
                                y = foldseek_family_size)) + 
-  geom_point(color = 'dodgerblue4') + 
+  geom_point(color = 'dodgerblue4', alpha = 0.7) + 
   labs(x = "Length of Structure",
        y = "Family Size (n)", 
        title = "Family Size of Homotrimer Structure by Length") + 
@@ -608,27 +610,42 @@ proteins %>%
 ```
 
 
-###### **Homotetramer**
+
+```{r}
+proteins %>% 
+  filter(subunit_type == "Homotrimer",
+         length_full < 875) %>% 
+  ggplot(proteins, mapping = aes(x = length_full, 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'dodgerblue4', alpha = 0.7) + 
+  labs(x = "Length of Structure",
+       y = "Family Size (n)", 
+       title = "Family Size of Homotrimer Structure by Length") + 
+  theme_minimal()
+```
+
+
 
 ```{r}
 proteins %>% 
   filter(subunit_type == "Homotetramer") %>% 
   ggplot(proteins, mapping = aes(x = length_full, 
-                               y = foldseek_family_size)) + 
-  geom_point(color = 'palevioletred3') + 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'palevioletred3', alpha = 0.7) + 
   labs(x = "Length of Structure",
        y = "Family Size (n)", 
        title = "Family Size of Homotetramer Structure by Length") + 
   theme_minimal()
 ```
 
+
 ```{r}
 proteins %>% 
   filter(subunit_type == "Homotetramer",
          length_full < 1050) %>% 
   ggplot(proteins, mapping = aes(x = length_full, 
-                               y = foldseek_family_size)) + 
-  geom_point(color = 'palevioletred3') + 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'palevioletred3', alpha = 0.7) + 
   labs(x = "Length of Structure",
        y = "Family Size (n)", 
        title = "Family Size of Homotetramer Structure by Length") + 
@@ -638,14 +655,13 @@ proteins %>%
 
 ##### Family Size by Surface Irregularity 
 
-###### **Monomer**
 
 ```{r scatter-fam_size-surf_irrg}
 proteins %>% 
   filter(subunit_type == "Monomer") %>% 
   ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
-                               y = foldseek_family_size)) + 
-  geom_point(color = 'maroon') + 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'maroon', alpha = 0.7) + 
   labs(x = "Distance (Std Dev)",
        y = "Family Size", 
        title = "Family Size of Monomer Structure by Surface Irregularity (Shape)") + 
@@ -657,21 +673,20 @@ proteins %>%
   filter(subunit_type == "Monomer") %>% 
   ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
                                y = log(foldseek_family_size))) + 
-  geom_point(color = 'maroon') + 
+  geom_point(color = 'maroon', alpha = 0.7) + 
   labs(x = "Distance (Std Dev)",
        y = "Log(n) Family Size", 
        title = "Log(n) Family Size of Monomer Structure by Surface Irregularity (Shape)") + 
   theme_minimal()
 ```
 
-###### **Homodimer**
 
 ```{r}
 proteins %>% 
   filter(subunit_type == "Homodimer") %>% 
   ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
                                y = foldseek_family_size)) + 
-  geom_point(color = 'lightskyblue2') + 
+  geom_point(color = 'lightskyblue2', alpha = 0.7) + 
   labs(x = "Distance (Std Dev)",
        y = "Family Size", 
        title = "Family Size of Homodimer Structure by Surface Irregularity (Shape)") + 
@@ -681,18 +696,73 @@ proteins %>%
 ```{r}
 proteins %>% 
   filter(subunit_type == "Homodimer",
-         Surface_Dist_StdDev < 33) %>% 
+         Surface_Dist_StdDev < 35) %>% 
   ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
                                y = log(foldseek_family_size))) + 
-  geom_point(color = 'lightskyblue2') + 
+  geom_point(color = 'lightskyblue2', alpha = 0.7) + 
   labs(x = "Distance (Std Dev)",
        y = "Log(n) Family Size", 
        title = "Log(n) Family Size of Homodimer Structure by Surface Irregularity (Shape)",
-       subtitle = "For Surface Distance Standard Deviation < 33") + 
+       subtitle = "For Surface Distance Standard Deviation < 35") + 
   theme_minimal()
 ```
 
 
+```{r}
+proteins %>% 
+  filter(subunit_type == "Homotrimer") %>% 
+  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'dodgerblue4', alpha = 0.7) + 
+  labs(x = "Standard Deviation of Surface Distance",
+       y = "Family Size (n)", 
+       title = "Family Size of Homotrimer Structure by Surface Irregularity") + 
+  theme_minimal()
+```
+
+```{r}
+proteins %>% 
+  filter(subunit_type == "Homotrimer",
+         Surface_Dist_StdDev < 20) %>% 
+  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'dodgerblue4', alpha = 0.7) + 
+  labs(x = "Standard Deviation of Surface Distance",
+       y = "Family Size (n)", 
+       title = "Family Size of Homotrimer Structure by Surface Irregularity",
+       subtitle = "For Surface Distance Standard Deviation < 20 angstrom") + 
+  theme_minimal()
+```
+
+
+
+```{r}
+proteins %>% 
+  filter(subunit_type == "Homotetramer") %>% 
+  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'palevioletred3', alpha = 0.7) + 
+  labs(x = "Standard Deviation of Surface Distance",
+       y = "Family Size (n)", 
+       title = "Family Size of Homotetramer Structure by Surface Irregularity") + 
+  theme_minimal()
+```
+
+
+
+```{r}
+proteins %>% 
+  filter(subunit_type == "Homotetramer",
+         Surface_Dist_StdDev < 15) %>% 
+  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
+                                 y = foldseek_family_size)) + 
+  geom_point(color = 'palevioletred3', alpha = 0.7) + 
+  labs(x = "Standard Deviation of Surface Distance",
+       y = "Family Size (n)", 
+       title = "Family Size of Homotetramer Structure by Surface Irregularity",
+       subtitle = "For Standard Deviation < 15 angstrom") + 
+  theme_minimal()
+```
 
 ##### Family Size by Contact Density
 
