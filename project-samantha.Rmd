@@ -143,21 +143,31 @@ colSums(is.na(proteins))
 
 From this step, we can see that we got the 11,076 missing values of our `monomer` subunit type in the `chain_name` variable, but the missing values in the `Surface_Dist_StdDev` variable were unexpected! As we continue on to the Exploratory Data Analysis, it would be wise to keep this in the back of our minds as we explore the data, plot relationships between variables, and calculate summary statistics. 
 
-And now I'm ready to start exploring the data!
+#### Splitting the Dataset
+
+```{r splitting-proteins-data}
+set.seed(1250)
+
+proteins_split <- initial_split(proteins, prop = 0.80)
+
+proteins_train <- training(proteins_split)
+proteins_test <- testing(proteins_split)
+```
+
 
 ### Exploratory Data Analysis
 
 #### Exploring Subunit Type 
 
 ```{r subunit-fct_relevel}
-proteins <- proteins %>% 
+proteins_train <- proteins_train %>% 
   mutate(subunit_type = fct_relevel(subunit_type, "Monomer", "Homodimer", "Homotrimer",
                                     "Homotetramer"))  
 ```
 
 
 ```{r bar-subunit-distrbn}
-ggplot(data = proteins, mapping = aes(x = subunit_type,
+ggplot(data = proteins_train, mapping = aes(x = subunit_type,
                                       fill = subunit_type)) + 
   geom_bar() + 
   labs(x = "Subunit Type",
@@ -172,7 +182,7 @@ ggplot(data = proteins, mapping = aes(x = subunit_type,
 After releveling the `subunit_type` variable to order the subunit types in ascending order (Monomer first with one subunit, Homodimer second with two subunits, and so on) for clarity, I generated a bar chart to display the count of each type of subunit structure within the data set. From this visualization, it appears the Monomer structure has the most observations in this dataset, and the Homotrimer has the least; the Homotetramer type has the second lowest, and the Homodimer type has the second highest, with a dramatic difference in count (when looking at range) between the two highest counts and the two lowest.
 
 ```{r sum-stats-type_distrbn, echo=TRUE}
-proteins %>% 
+proteins_train %>% 
   count(subunit_type) %>% 
   mutate(type_perc = n / sum(n)) %>% 
   mutate(type_perc = round(type_perc, digits = 3))
@@ -185,7 +195,7 @@ The table above supports this claim, as the Monomer type has the highest count i
 
 
 ```{r bar-function_prop}
-ggplot(proteins, aes(y = Function_Class, 
+ggplot(proteins_train, aes(y = Function_Class, 
                      fill = Function_Class)) + 
   geom_bar() + 
   labs(x = "Count",
@@ -205,7 +215,7 @@ The Enzyme functional proteins have the most observations in the dataset, follow
 #### Distribution of Family Size
 
 ```{r boxplot-fam_size}
-ggplot(proteins, aes(x = foldseek_family_size)) + 
+ggplot(proteins_train, aes(x = foldseek_family_size)) + 
   geom_boxplot(fill = 'violetred4') + 
   labs(x = "Family Size",
        y = NULL, 
@@ -215,7 +225,7 @@ ggplot(proteins, aes(x = foldseek_family_size)) +
 ```
 
 ```{r}
-ggplot(proteins, aes(x = foldseek_family_size)) + 
+ggplot(proteins_train, aes(x = foldseek_family_size)) + 
   geom_histogram(fill = 'violetred4') + 
   labs(x = "Family Size",
        y = "Count",
@@ -225,7 +235,7 @@ ggplot(proteins, aes(x = foldseek_family_size)) +
 
 
 ```{r sum-stats-fam_size}
-proteins %>% 
+proteins_train %>% 
   select(foldseek_family_size) %>% 
   summarize(median_size = median(foldseek_family_size), 
             Q1 = quantile(foldseek_family_size, probs = 0.25), 
@@ -243,7 +253,7 @@ The distribution of family size is symmetrical, if slightly right-skewed, with s
 
 
 ```{r boxplot-compactness}
-ggplot(proteins, aes(x = compactness)) + 
+ggplot(proteins_train, aes(x = compactness)) + 
   geom_boxplot(fill = 'violetred4') + 
   labs(x = "Compactness",
        y = NULL, 
@@ -254,7 +264,7 @@ ggplot(proteins, aes(x = compactness)) +
 
 
 ```{r sum-stats-compactness}
-proteins %>% 
+proteins_train %>% 
   select(compactness) %>% 
   summarize(median_compactness = median(compactness), 
             Q1 = quantile(compactness, probs = 0.25), 
@@ -271,7 +281,7 @@ The distribution of compactness is somewhat symmetrical, if slightly right-skewe
 #### Distribution of Contact Density in VDW Radii of Atoms
 
 ```{r boxplot-contact_density_vdw}
-ggplot(proteins, aes(x = contact_density_vdw)) + 
+ggplot(proteins_train, aes(x = contact_density_vdw)) + 
   geom_boxplot(fill = 'violetred4') + 
   labs(x = "Contact Density (in VDW Radii)",
        y = NULL, 
@@ -281,7 +291,7 @@ ggplot(proteins, aes(x = contact_density_vdw)) +
 ```
 
 ```{r sum-stats-contact_density_vdw}
-proteins %>% 
+proteins_train %>% 
   select(contact_density_vdw) %>% 
   summarize(median_contact_vdw = median(contact_density_vdw), 
             Q1 = quantile(contact_density_vdw, probs = 0.25), 
@@ -301,7 +311,7 @@ I decided to analyze contact density using the VDW radii of atoms calculation (w
 #### Distribution of Surface Irregularity
 
 ```{r warning=FALSE, boxplot-surf_dist_stddev}
-ggplot(proteins, aes(x = Surface_Dist_StdDev)) + 
+ggplot(proteins_train, aes(x = Surface_Dist_StdDev)) + 
   geom_boxplot(fill = 'violetred4') + 
   labs(x = "Distance (Std Dev)",
        y = NULL, 
@@ -311,7 +321,7 @@ ggplot(proteins, aes(x = Surface_Dist_StdDev)) +
 ```
 
 ```{r sum-stats-surf_dist_stddev}
-proteins %>% 
+proteins_train %>% 
   select(Surface_Dist_StdDev) %>% 
   summarize(median_dist_stddev = median(Surface_Dist_StdDev, na.rm = TRUE), 
             Q1 = quantile(Surface_Dist_StdDev, probs = 0.25, na.rm = TRUE), 
@@ -328,7 +338,7 @@ The distribution of surface irregularity (in terms of core-to-surface distance s
 #### Distribution of Length
 
 ```{r boxplot-length}
-ggplot(proteins, aes(x = length_full)) + 
+ggplot(proteins_train, aes(x = length_full)) + 
   geom_boxplot(fill = 'violetred4') + 
   labs(x = "Length",
        y = NULL, 
@@ -338,7 +348,7 @@ ggplot(proteins, aes(x = length_full)) +
 ```
 
 ```{r sum-stats-length}
-proteins %>% 
+proteins_train %>% 
   select(length_full) %>% 
   summarize(median_length = median(length_full), 
             Q1 = quantile(length_full, probs = 0.25), 
@@ -355,7 +365,7 @@ The distribution of length (in terms of number of amino acids in the sequence) i
 #### Distribution of Intrasubunit Hydrogen Bonds
 
 ```{r boxplot-intrasubunit_hbonds}
-ggplot(proteins, aes(x = Intrasubunit_HBonds)) + 
+ggplot(proteins_train, aes(x = Intrasubunit_HBonds)) + 
   geom_boxplot(fill = 'violetred4') + 
   labs(x = "Number of Intrasubunit Hydrogen Bonds",
        y = NULL, 
@@ -365,7 +375,7 @@ ggplot(proteins, aes(x = Intrasubunit_HBonds)) +
 ```
 
 ```{r sum-stats-intrasubunit_hbonds}
-proteins %>% 
+proteins_train %>% 
   select(Intrasubunit_HBonds) %>% 
   summarize(median_hbonds = median(Intrasubunit_HBonds), 
             Q1 = quantile(Intrasubunit_HBonds, probs = 0.25), 
@@ -382,7 +392,7 @@ The distribution of intrasubunit hydrogen bonds is right-skewed with several hig
 #### Size of Protein by Subunit Type
 
 ```{r boxplot-subunit-length}
-ggplot(proteins, aes(x = length_full, 
+ggplot(proteins_train, aes(x = length_full, 
                      y = subunit_type, 
                      fill = subunit_type)) + 
   geom_boxplot() + 
@@ -398,7 +408,7 @@ ggplot(proteins, aes(x = length_full,
 From this visualization, it appears that the Monomer, Homodimer, and Homotetramer subunit types all have roughly similar median lengths (measured in number of amino acids) of their structures, with the Homotrimer type appearing to have the lowest median length. The Monomer type appears to have the largest spread when looking at IQR, while the three other subunit distributions appear to have roughly similar spreads when lookig at IQR. All distributions are right-skewed and have several outliers, with the Monomer distribution having an extremely high outlier. 
 
 ```{r sum-stats-subunit_length, echo=TRUE}
-proteins %>% 
+proteins_train %>% 
   group_by(subunit_type) %>% 
   summarize(median_length = median(length_full), 
             Q1 = quantile(length_full, probs = 0.25), 
@@ -416,7 +426,7 @@ The above summary statistics support these conclusions, as the Homotrimer type h
 
 
 ```{r boxplot-subunit-surfarea}
-ggplot(proteins, aes(x = surface_area, 
+ggplot(proteins_train, aes(x = surface_area, 
                      y = subunit_type, 
                      fill = subunit_type)) + 
   geom_boxplot() + 
@@ -432,7 +442,7 @@ ggplot(proteins, aes(x = surface_area,
 From this visualization, it appears the Homotetramer type has the highest median surface area and largest spread (when looking at IQR) compared to the other subunit types, and the Monomer type appears to have the lowest median surface area and the lowest spread (when looking at IQR). All distributions are right-skewed with several outliers; the Homodimer and Monomer distributions seem to have extremely high outliers as well. 
 
 ```{r sum-stats-subunit-surfarea}
-proteins %>% 
+proteins_train %>% 
   group_by(subunit_type) %>% 
   summarize(median_sf = median(surface_area), 
             Q1 = quantile(surface_area, probs = 0.25), 
@@ -450,7 +460,7 @@ The summary statistics above support these conclusions; the Homotetramer type ha
 
 
 ```{r boxplot-subunit-stddev_dist}
-ggplot(proteins, aes(x = Surface_Dist_StdDev, 
+ggplot(proteins_train, aes(x = Surface_Dist_StdDev, 
                      y = subunit_type, 
                      fill = subunit_type)) + 
   geom_boxplot() + 
@@ -467,7 +477,7 @@ ggplot(proteins, aes(x = Surface_Dist_StdDev,
 From this visualization, it appears that the Homodimer type has the highest median standard deviation of core-to-surface distance, but seems to have a roughly similar spread (in terms of IQR) to the Monomer type. The Monomer type, interestingly, appears to have the *lowest* median core-to-surface distance standard deviation, though its median seems to be similar to the Homotrimer and Homotetramer types' medians. All distributions are right-skewed with several outliers, with the Homodimer and Homotrimer (and potentially even the Homotetramer) distributions having extremely high outliers. 
 
 ```{r sum-stats-subunit-stddev_dist}
-proteins %>% 
+proteins_train %>% 
   group_by(subunit_type) %>% 
   summarize(median_sf = median(Surface_Dist_StdDev), 
             Q1 = quantile(Surface_Dist_StdDev, probs = 0.25, na.rm = TRUE), 
@@ -484,7 +494,7 @@ The summary statistics cannot adequately support these conclusions; the Homotetr
 
 
 ```{r bar-subunit-function-prop}
-ggplot(proteins, aes(y = Function_Class, 
+ggplot(proteins_train, aes(y = Function_Class, 
                      fill = subunit_type)) + 
   geom_bar(position = "fill") + 
   labs(x = "Proportion",
@@ -503,7 +513,7 @@ From this visualization, it appears that the Monomer subunit group makes up the 
 
 
 ```{r boxplot-fam_size-subunit}
-ggplot(proteins, aes(x = foldseek_family_size, 
+ggplot(proteins_train, aes(x = foldseek_family_size, 
                      y = subunit_type, 
                      fill = subunit_type)) + 
   geom_boxplot() + 
@@ -519,7 +529,7 @@ ggplot(proteins, aes(x = foldseek_family_size,
 From this visualization,it appears that the Homotetramer type has the highest median count of family size (or amount of similarly-structured proteins) with the smallest spread (when looking at IQR). The Monomer type has the lowest median count of family size across the four distributions, but has the largest spread when looking at IQR. The Homotrimer and Homodimer types appear to have roughly similar median counts, but the Homodimer distribution has a larger spread than the Homotrimer when looking at IQR; it appears the Homodimer type has the largest spread (IQR) across the four distributions. All types are left-skewed distributions with the exception of the Monomer type distribution, which is right-skewed with several outliers. The Homotetramer type distribution also has low outliers. 
 
 ```{r sum-stats-fam_size-subunit}
-proteins %>% 
+proteins_train %>% 
   group_by(subunit_type) %>% 
   summarize(median_fam_size = median(foldseek_family_size), 
             Q1 = quantile(foldseek_family_size, probs = 0.25), 
@@ -532,124 +542,34 @@ proteins %>%
 The above summary statistics support these conclusions; the Homotetramer type has the highest median count of family size at 909 similar protein structures, but has the smallest spread (IQR) at 388 similar matches. The Monomer type has the lowest median count of family size at 283 similar matches. The Homodimer type has the largest spread (IQR) at 686.5 similar matches.
 
 
-#### **Analysis of Variables Using Regression Models**
+#### **Analysis of Association Between Variables Using Regression Models**
 
 ##### **Family Size by Length**
 
-
 ```{r unfiltrd-mono-scatterplot}
-proteins %>% 
-  filter(subunit_type == "Monomer") %>% 
-  ggplot(proteins, mapping = aes(x = length_full, 
+proteins_train %>% 
+  ggplot(proteins_train, mapping = aes(x = length_full, 
                                y = foldseek_family_size)) + 
-  geom_point(color = 'maroon', alpha = 0.5) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Length of Structure",
        y = "Family Size (n)", 
-       title = "Family Size of Monomer Structure by Length") + 
+       title = "Relationship Between Length of Protein Structure and Family Size") + 
   theme_minimal()
 ```
 
 
 
 ```{r filtrd-mono-scatterplot}
-proteins %>% 
-  filter(subunit_type == "Monomer",
-         length_full < 2000) %>% 
-  ggplot(proteins, mapping = aes(x = length_full, 
+proteins_train %>% 
+  filter(length_full < 2000) %>% 
+  ggplot(proteins_train, mapping = aes(x = length_full, 
                                y = log(foldseek_family_size))) + 
-  geom_point(color = 'maroon', alpha = 0.5) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Length of Structure (in amount of amino acids)",
-       y = "Log(n) of Family Size", 
-       title = "Log Family Size of Monomer Structure by Length",
+       y = "Log(Count) of Family Size", 
+       title = "Log(Count) of Family Size of Protein Structures by Length of Sequence",
        subtitle = "For Length < 2000 amino acids in the sequence") + 
   theme_minimal()  
-```
-
-
-
-```{r unfiltrd-homodim-scatterplot}
-proteins %>% 
-  filter(subunit_type == "Homodimer") %>% 
-  ggplot(proteins, mapping = aes(x = length_full, 
-                               y = foldseek_family_size)) + 
-  geom_point(color = 'lightskyblue2', alpha = 0.7) + 
-  labs(x = "Length of Structure",
-       y = "Family Size (n)", 
-       title = "Family Size of Homodimer Structure by Length") + 
-  theme_minimal()
-```
-
-
-
-```{r filtrd-homodim-scatterplot}
-proteins %>% 
-  filter(subunit_type == "Homodimer",
-         length_full < 1500) %>% 
-  ggplot(proteins, mapping = aes(x = length_full, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'lightskyblue2', alpha = 0.7) + 
-  labs(x = "Length of Structure",
-       y = "Family Size (n)", 
-       title = "Family Size of Homodimer Structure by Length",
-       subtitle = "For Length < 1500 amino acids in the sequence") + 
-  theme_minimal() 
-```
-
-
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homotrimer") %>% 
-  ggplot(proteins, mapping = aes(x = length_full, 
-                               y = foldseek_family_size)) + 
-  geom_point(color = 'dodgerblue4', alpha = 0.7) + 
-  labs(x = "Length of Structure",
-       y = "Family Size (n)", 
-       title = "Family Size of Homotrimer Structure by Length") + 
-  theme_minimal()
-```
-
-
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homotrimer",
-         length_full < 875) %>% 
-  ggplot(proteins, mapping = aes(x = length_full, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'dodgerblue4', alpha = 0.7) + 
-  labs(x = "Length of Structure",
-       y = "Family Size (n)", 
-       title = "Family Size of Homotrimer Structure by Length") + 
-  theme_minimal()
-```
-
-
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homotetramer") %>% 
-  ggplot(proteins, mapping = aes(x = length_full, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'palevioletred3', alpha = 0.7) + 
-  labs(x = "Length of Structure",
-       y = "Family Size (n)", 
-       title = "Family Size of Homotetramer Structure by Length") + 
-  theme_minimal()
-```
-
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homotetramer",
-         length_full < 1050) %>% 
-  ggplot(proteins, mapping = aes(x = length_full, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'palevioletred3', alpha = 0.7) + 
-  labs(x = "Length of Structure",
-       y = "Family Size (n)", 
-       title = "Family Size of Homotetramer Structure by Length") + 
-  theme_minimal()
 ```
 
 
@@ -657,130 +577,54 @@ proteins %>%
 
 
 ```{r scatter-fam_size-surf_irrg}
-proteins %>% 
-  filter(subunit_type == "Monomer") %>% 
-  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'maroon', alpha = 0.7) + 
-  labs(x = "Distance (Std Dev)",
-       y = "Family Size", 
-       title = "Family Size of Monomer Structure by Surface Irregularity (Shape)") + 
+proteins_train %>% 
+  ggplot(proteins_train, mapping = aes(x = Surface_Dist_StdDev, 
+                               y = foldseek_family_size)) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Standard Deviation (angstrom)",
+       y = "Family Size (Count)", 
+       title = "Relationship Between Surface Irregularity of Protein Structure and Family Size") + 
   theme_minimal() 
 ```
 
 ```{r}
-proteins %>% 
-  filter(subunit_type == "Monomer") %>% 
-  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
+proteins_train %>% 
+  filter(Surface_Dist_StdDev < 30) %>% 
+  ggplot(proteins_train, mapping = aes(x = Surface_Dist_StdDev, 
                                y = log(foldseek_family_size))) + 
-  geom_point(color = 'maroon', alpha = 0.7) + 
-  labs(x = "Distance (Std Dev)",
-       y = "Log(n) Family Size", 
-       title = "Log(n) Family Size of Monomer Structure by Surface Irregularity (Shape)") + 
-  theme_minimal()
-```
-
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homodimer") %>% 
-  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
-                               y = foldseek_family_size)) + 
-  geom_point(color = 'lightskyblue2', alpha = 0.7) + 
-  labs(x = "Distance (Std Dev)",
-       y = "Family Size", 
-       title = "Family Size of Homodimer Structure by Surface Irregularity (Shape)") + 
-  theme_minimal()
-```
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homodimer",
-         Surface_Dist_StdDev < 35) %>% 
-  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
-                               y = log(foldseek_family_size))) + 
-  geom_point(color = 'lightskyblue2', alpha = 0.7) + 
-  labs(x = "Distance (Std Dev)",
-       y = "Log(n) Family Size", 
-       title = "Log(n) Family Size of Homodimer Structure by Surface Irregularity (Shape)",
-       subtitle = "For Surface Distance Standard Deviation < 35") + 
-  theme_minimal()
-```
-
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homotrimer") %>% 
-  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'dodgerblue4', alpha = 0.7) + 
-  labs(x = "Standard Deviation of Surface Distance",
-       y = "Family Size (n)", 
-       title = "Family Size of Homotrimer Structure by Surface Irregularity") + 
-  theme_minimal()
-```
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homotrimer",
-         Surface_Dist_StdDev < 20) %>% 
-  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'dodgerblue4', alpha = 0.7) + 
-  labs(x = "Standard Deviation of Surface Distance",
-       y = "Family Size (n)", 
-       title = "Family Size of Homotrimer Structure by Surface Irregularity",
-       subtitle = "For Surface Distance Standard Deviation < 20 angstrom") + 
-  theme_minimal()
-```
-
-
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homotetramer") %>% 
-  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'palevioletred3', alpha = 0.7) + 
-  labs(x = "Standard Deviation of Surface Distance",
-       y = "Family Size (n)", 
-       title = "Family Size of Homotetramer Structure by Surface Irregularity") + 
-  theme_minimal()
-```
-
-
-
-```{r}
-proteins %>% 
-  filter(subunit_type == "Homotetramer",
-         Surface_Dist_StdDev < 15) %>% 
-  ggplot(proteins, mapping = aes(x = Surface_Dist_StdDev, 
-                                 y = foldseek_family_size)) + 
-  geom_point(color = 'palevioletred3', alpha = 0.7) + 
-  labs(x = "Standard Deviation of Surface Distance",
-       y = "Family Size (n)", 
-       title = "Family Size of Homotetramer Structure by Surface Irregularity",
-       subtitle = "For Standard Deviation < 15 angstrom") + 
-  theme_minimal()
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Standard Deviation of Surface Distance (angstrom)",
+       y = "Log(Count) of Family Size", 
+       title = "Family Size (Count) of Protein Structures by Surface Irregularity of Structure",
+       subtitle = "For Standard Deviation < 30 angstrom") + 
+  theme_minimal() 
 ```
 
 ##### Family Size by Contact Density
 
-```{r scatter-fam_size-contact_density}
-ggplot(proteins, mapping = aes(x = contact_density_vdw, 
-                               y = foldseek_family_size, 
-                               color = subunit_type)) + 
-  geom_point() + 
-  facet_wrap(~ subunit_type) + 
-  labs(x = "Contact Density (angstrom)", 
-       y = "Family Size (n)", 
-       title = "Family Size of Protein Structure by Contact Density (Packedness)",
-       subtitle = "Across Subunit Type", 
-       color = NULL) + 
-  theme_minimal() +
-  theme(legend.position = "none") + 
-  scale_color_manual(values = c('maroon', 'dodgerblue4', 'lightskyblue2', 'palevioletred3'))
+```{r}
+proteins_train %>% 
+  ggplot(proteins_train, mapping = aes(x = contact_density_vdw, 
+                               y = foldseek_family_size)) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Contact Density",
+       y = "Family Size (Count)", 
+       title = "Relationship Between Contact Density of Protein Structure and Family Size") + 
+  theme_minimal() 
 ```
+
+
+```{r}
+proteins_train %>% 
+  ggplot(proteins_train, mapping = aes(x = contact_density_vdw, 
+                                       y = log(foldseek_family_size))) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Contact Density",
+       y = "Log(Count) of Family Size", 
+       title = "Relationship Between Contact Density of Protein Structure and Log(Count) of Family Size") + 
+  theme_minimal()
+```
+
 
 It does not appear that there is a linear relationship or association between the residue-residue contact of a protein structure and the family size of the protein structure for any of the subunit types.
 
@@ -789,67 +633,73 @@ I decided to analyze contact density using the VDW radii of atoms calculation, j
 
 ##### Family Size by Surface Area-to-Volume Ratio
 
-
-```{r scatter-fam_size-surfarea_vol}
-ggplot(proteins, mapping = aes(x = surf_area_vol_ratio, 
-                               y = foldseek_family_size, 
-                               color = subunit_type)) + 
-  geom_point() + 
-  facet_wrap(~ subunit_type) + 
-  labs(x = "Surface Area to Volume Ratio", 
-       y = "Family Size (n)", 
-       title = "Family Size of Protein Structure by Surface Area to Volume Ratio",
-       subtitle = "Across Subunit Type", 
-       color = NULL) + 
-  theme_minimal() +
-  theme(legend.position = "none") + 
-  scale_color_manual(values = c('maroon', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
+```{r}
+proteins_train %>% 
+  ggplot(proteins_train, mapping = aes(x = surf_area_vol_ratio, 
+                               y = foldseek_family_size)) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Surface Area to Volume Ratio",
+       y = "Family Size (Count)", 
+       title = "Relationship Between Surface Area to Volume Ratio and Family Size") + 
+  theme_minimal() 
 ```
+
 
 It does not appear that there is a linear relationship or association between the surface area-to-volume ratio of protein structure and the family size of the protein structure for any of the subunit types.
 
-
-
 ##### Family Size by Compactness
 
-
-```{r scatter-fam_size-compactness}
-ggplot(proteins, mapping = aes(x = compactness, 
-                               y = foldseek_family_size, 
-                               color = subunit_type)) + 
-  geom_point() + 
-  facet_wrap(~ subunit_type) + 
-  labs(x = "Proportion/Ratio", 
-       y = "Family Size (n)", 
-       title = "Family Size of Protein Structure by Compactness",
-       subtitle = "Across Subunit Type", 
-       color = NULL) + 
-  theme_minimal() +
-  theme(legend.position = "none") + 
-  scale_color_manual(values = c('maroon', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
+```{r}
+proteins_train %>% 
+  ggplot(proteins_train, mapping = aes(x = compactness, 
+                               y = foldseek_family_size)) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Compactness",
+       y = "Family Size (Count)", 
+       title = "Relationship Between Compactness of Structure and Family Size") + 
+  theme_minimal() 
 ```
+
+
+```{r}
+proteins_train %>% 
+  filter(compactness < 7) %>% 
+  ggplot(proteins_train, mapping = aes(x = compactness, 
+                               y = log(foldseek_family_size))) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Compactness",
+       y = "Family Size (Count)", 
+       title = "Relationship Between Compactness and Family Size") + 
+  theme_minimal() 
+```
+
 
 It does not appear that there is a linear relationship or association between compactness of protein structure and the family size of the protein structure for any of the subunit types.
 
-
 ##### Family Size by Intrasubunit Hydrogen Bonds
 
-
-```{r scatter-fam_siz-intra_hydrobonds}
-ggplot(proteins, mapping = aes(x = Intrasubunit_HBonds, 
-                               y = foldseek_family_size, 
-                               color = subunit_type)) + 
-  geom_point() + 
-  facet_wrap(~ subunit_type) + 
-  labs(x = "Intra-subunit Hydrogen Bonds", 
-       y = "Family Size (n)", 
-       title = "Family Size of Protein Structure by Intra-subunit Hydrogen Bonds",
-       subtitle = "Across Subunit Type", 
-       color = NULL) + 
-  theme_minimal() +
-  theme(legend.position = "none") + 
-  scale_color_manual(values = c('maroon', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
+```{r}
+ggplot(proteins_train, mapping = aes(x = Intrasubunit_HBonds, 
+                               y = foldseek_family_size)) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Intrasubunit Hydrogen Bonds (Count)",
+       y = "Family Size (Count)", 
+       title = "Relationship Between Intrasubunit Hydrogen Bonds and Family Size") + 
+  theme_minimal() 
 ```
+
+
+```{r}
+proteins_train %>% 
+  ggplot(proteins_train, mapping = aes(x = Intrasubunit_HBonds, 
+                               y = log(foldseek_family_size))) + 
+  geom_point(color = 'violetred4', alpha = 0.5) + 
+  labs(x = "Intrasubunit Hydrogen Bonds (Count)",
+       y = "Log(Count) of Family Size", 
+       title = "Relationship Between Intrasubunit Hydrogen Bonds and Family Size") + 
+  theme_minimal() 
+```
+
 
 It does not appear that there is a linear relationship or association between the number of hydrogen bonds within a protein structure and the family size of the protein structure for any of the subunit types.
 
