@@ -713,18 +713,33 @@ proteins_train_filtrd %>%
   cor(use = "complete.obs")
 ```
 
+
+##### **Building Linear Regression Model**
+
 ```{r}
 m_logffs_filtrd <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
                       + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity + Surface_Dist_StdDev, 
                       data = proteins_train_filtrd)
-tidy(m_logffs_filtrd)
+coefficients <- tidy(m_logffs_filtrd)
 ```
 
 ```{r}
-m_logffs_filtrd %>%
-  tidy() %>%
+coefficients %>%
   select(term, estimate) %>%
   mutate(estimate_exp = exp(estimate))
 ```
+
+```{r}
+augment(m_logffs_filtrd) %>% 
+  ggplot(m_logffs_filtrd, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(color = 'violetred4', alpha = 0.5) +
+  geom_hline(yintercept = 0, color = 'black', lty = 2) +
+  labs(x = "Predicted Family Size", y = "Residuals") + 
+  theme_minimal()
+```
+
+
+##### **Building Linear Regression Model With Subunit Type Added**
+
 
 
