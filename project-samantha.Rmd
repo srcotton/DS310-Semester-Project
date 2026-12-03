@@ -558,12 +558,17 @@ proteins_train %>%
 ```
 
 
+```{r}
+proteins_train <- proteins_train %>% 
+  mutate(log_family_size = round(log(foldseek_family_size), digits = 4))
+```
+
 
 ```{r filtrd-mono-scatterplot}
 proteins_train %>% 
   filter(length_full < 2000) %>% 
   ggplot(proteins_train, mapping = aes(x = length_full, 
-                               y = log(foldseek_family_size))) + 
+                                       y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Length of Structure (in amount of amino acids)",
        y = "Log(Count) of Family Size", 
@@ -591,7 +596,7 @@ proteins_train %>%
 proteins_train %>% 
   filter(Surface_Dist_StdDev < 30) %>% 
   ggplot(proteins_train, mapping = aes(x = Surface_Dist_StdDev, 
-                               y = log(foldseek_family_size))) + 
+                               y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Standard Deviation of Surface Distance (angstrom)",
        y = "Log(Count) of Family Size", 
@@ -617,7 +622,7 @@ proteins_train %>%
 ```{r}
 proteins_train %>% 
   ggplot(proteins_train, mapping = aes(x = contact_density_vdw, 
-                                       y = log(foldseek_family_size))) + 
+                                       y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Contact Density",
        y = "Log(Count) of Family Size", 
@@ -665,11 +670,11 @@ proteins_train %>%
 proteins_train %>% 
   filter(compactness < 7) %>% 
   ggplot(proteins_train, mapping = aes(x = compactness, 
-                               y = log(foldseek_family_size))) + 
+                               y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Compactness",
-       y = "Family Size (Count)", 
-       title = "Relationship Between Compactness and Family Size") + 
+       y = "Log(Count) of Family Size", 
+       title = "Relationship Between Compactness and Log(Count) of Family Size") + 
   theme_minimal() 
 ```
 
@@ -692,7 +697,7 @@ ggplot(proteins_train, mapping = aes(x = Intrasubunit_HBonds,
 ```{r}
 proteins_train %>% 
   ggplot(proteins_train, mapping = aes(x = Intrasubunit_HBonds, 
-                               y = log(foldseek_family_size))) + 
+                               y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Intrasubunit Hydrogen Bonds (Count)",
        y = "Log(Count) of Family Size", 
@@ -705,3 +710,6 @@ It does not appear that there is a linear relationship or association between th
 
 
 Because there does not seem to be any linear relationship or association between any of these variables and our predictor variable (`foldseek_family_size`, or family size of a protein structure), one next step we could do to analyze relationships *between* variables and thus predict trends, would be to evaluate the relationship of the *intersection* of these variables with family size of a protein structure! 
+
+
+
