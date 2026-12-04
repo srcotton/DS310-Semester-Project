@@ -88,10 +88,21 @@ glimpse(homotetramer)
 
 After combing through each dataset, I spotted a slight variation in the variable `Intrasubunit_HBonds` in the `monomer` data frame compared to the other three; it was recorded as `Intrasubunit_HBond.1` instead. Using the `rename()` function from `**dplyr**`, I matched the variable names so that the variable matched across all the datasets!
 
-```{r mono-col_rename, include=FALSE}
+```{r mono-col_rename}
 monomer <- monomer %>% 
   rename(Intrasubunit_HBonds = Intrasubunit_HBonds.1) %>% 
-  mutate(chain_name = NA)
+  mutate(chain_name = NA) %>% 
+  mutate(oligomeric_state = "Monomer")
+```
+
+```{r}
+homodimer <- homodimer %>% 
+  mutate(oligomeric_state = "Homodimer")
+```
+
+```{r}
+homotrimer <- homotrimer %>% 
+  mutate(oligomeric_state = "Homotrimer")
 ```
 
 However, there were some variables that had more glaring variations between the datasets than the problem mentioned above. The `chain_name` variable does not appear in the `monomer` dataset and thus has no values for that variable; in order to join these data sets together, one thing to do would be to have the same variables across all the datasets; therefore, my next step was to add the `chain_name` variable to the `monomer` dataset, and place NA's as its values.   
@@ -104,7 +115,8 @@ homotetramer %>%
 
 ```{r homo-tetra_col-remove, include=FALSE}
 homotetramer <- homotetramer %>% 
-  select(-PDB_ID, -Entity_ID)
+  select(-PDB_ID, -Entity_ID) %>% 
+  mutate(oligomeric_state = "Homotetramer")
 ```
 
 The final visible variation across the four datasets was the appearance of two variables in the `homotetramer` dataset that do not appear in the other three; the variables `PDB_ID` and `Entity_ID`. After some investigating, I concluded that these two additional variables were unnecessary and redundant to keep, as the values in those variables were already recorded in the values of the `code` variable. After removing those two variables, I was finally able to join the datasets together into one!
@@ -113,25 +125,22 @@ The final visible variation across the four datasets was the appearance of two v
 proteins <- bind_rows(monomer, homodimer, homotrimer, homotetramer)
 
 proteins %>% 
-  arrange(desc(chain_name))
+  arrange(desc(oligomeric_state))
 ```
 
-
-Once I had the joined the datasets together, I noticed that the `nsub2` variable was redundant and unnecessary to keep, since once I added a column classifying each row as a monomer, homodimer, homotrimer, or homotetramer, those classifications would already inform the reader of the number of subunits in the protein structure. Therefore, once I had used the variable to create the `subunit_type` variable, I removed it from the joined dataset, as well as moved some identifier variables to the front. 
-
-```{r creating-subunit_type, include=FALSE}
+```{r}
 proteins <- proteins %>% 
-  mutate(subunit_type = case_when(nsub2 == 1 ~ "Monomer", 
-                                  nsub2 == 2 ~ "Homodimer",
-                                  nsub2 == 3 ~ "Homotrimer",
-                                  nsub2 == 4 ~ "Homotetramer"))
+  mutate(compactness_residues = core_residues / (core_residues + surface_residues)) %>% 
+  mutate(compactness_residues = round(compactness_residues, digits = 4)) %>% 
+  mutate(compactness_surfarea = round((core_residues / surface_area), digits = 4),
+         compactness_vdwvolume = round((core_residues / VDW_Volume), digits = 4))
 ```
+
 
 ```{r organizing-dataset, include=FALSE}
 proteins <- proteins %>% 
-  select(-nsub2) %>% 
   relocate(chain_name, .after = code) %>% 
-  relocate(subunit_type, .after = chain_name)
+  relocate(oligomeric_state, .after = chain_name)
 ```
 
 
@@ -157,38 +166,37 @@ proteins_test <- testing(proteins_split)
 
 ### Exploratory Data Analysis
 
-#### Exploring Subunit Type 
+#### Exploring Oligomeric State
 
-```{r subunit-fct_relevel}
+```{r oligomeric-fct_relevel}
 proteins_train <- proteins_train %>% 
-  mutate(subunit_type = fct_relevel(subunit_type, "Monomer", "Homodimer", "Homotrimer",
+  mutate(oligomeric_state = fct_relevel(oligomeric_state, "Monomer", "Homodimer", "Homotrimer",
                                     "Homotetramer"))  
 ```
 
 
 ```{r bar-subunit-distrbn}
-ggplot(data = proteins_train, mapping = aes(x = subunit_type,
-                                      fill = subunit_type)) + 
+ggplot(data = proteins_train, mapping = aes(x = oligomeric_state,
+                                      fill = oligomeric_state)) + 
   geom_bar() + 
-  labs(x = "Subunit Type",
+  labs(x = "Oligomeric State",
        y = "Count",
-       title = "Distribution of Subunit Types",
+       title = "Distribution of Oligomeric States",
        fill = NULL) + 
   theme_minimal() + 
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('violetred4', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
 ```
 
-After releveling the `subunit_type` variable to order the subunit types in ascending order (Monomer first with one subunit, Homodimer second with two subunits, and so on) for clarity, I generated a bar chart to display the count of each type of subunit structure within the data set. From this visualization, it appears the Monomer structure has the most observations in this dataset, and the Homotrimer has the least; the Homotetramer type has the second lowest, and the Homodimer type has the second highest, with a dramatic difference in count (when looking at range) between the two highest counts and the two lowest.
 
 ```{r sum-stats-type_distrbn, echo=TRUE}
 proteins_train %>% 
-  count(subunit_type) %>% 
+  count(oligomeric_state) %>% 
   mutate(type_perc = n / sum(n)) %>% 
   mutate(type_perc = round(type_perc, digits = 3))
 ```
 
-The table above supports this claim, as the Monomer type has the highest count in the dataset at 11,076 observations and accounts for 47.8% of the data, while the Homotrimer type has the lowest count of observations at 780, accounting for only 3.4% of the data.
+
 
 
 #### Protein Function Analysis
@@ -209,8 +217,6 @@ ggplot(proteins_train, aes(y = Function_Class,
 ```
 
 
-The Enzyme functional proteins have the most observations in the dataset, followed by "Other" functional proteins at the second highest observations. Structural functional proteins have the least amount of observations in the dataset, followed by Signaling functional proteins at the second lowest amount. There is a dramatic difference in count between the most common functional protein in this dataset, the Enzyme, and the least common, the Structural. 
-
 
 #### Distribution of Family Size
 
@@ -224,15 +230,6 @@ ggplot(proteins_train, aes(x = foldseek_family_size)) +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
 
-```{r}
-ggplot(proteins_train, aes(x = foldseek_family_size)) + 
-  geom_histogram(fill = 'violetred4') + 
-  labs(x = "Family Size",
-       y = "Count",
-       title = "Distribution of Family Size of Protein Structures") + 
-  theme_minimal()
-```
-
 
 ```{r sum-stats-fam_size}
 proteins_train %>% 
@@ -244,9 +241,6 @@ proteins_train %>%
             max_size = max(foldseek_family_size),
             min_size = min(foldseek_family_size))
 ```
-
-
-The distribution of family size is symmetrical, if slightly right-skewed, with some high outliers. The distribution has a median family size of 497 similar matches for a specified protein structure; the spread of the distribution (when looking at IQR) is 734 matches. 
 
 
 #### Distribution of Compactness
@@ -275,9 +269,6 @@ proteins_train %>%
 ```
 
 
-The distribution of compactness is somewhat symmetrical, if slightly right-skewed, with high outliers on both sides of the distribution; the median compactness ratio/proportion (it is unclear how it was measured in the original dataset) is 2.95, with a spread (in terms of IQR) of 0.85; visually, its spread is smaller compared to the IQR (spread) of family size. 
-
-
 #### Distribution of Contact Density in VDW Radii of Atoms
 
 ```{r boxplot-contact_density_vdw}
@@ -300,12 +291,6 @@ proteins_train %>%
             max_contact_dn_vdw = max(contact_density_vdw),
             min_contact_dn_vdw = min(contact_density_vdw))
 ```
-
-
-The distribution of contact density (in terms of VDW Radii of an atom) is right-skewed with high outliers on both sides of the distribution, but more following the right tail of the plot; the median contact density (in terms of VDW Radii) is 2.81, with a spread (in terms of IQR) of 0.44; visually, its spread is smaller compared to the IQR (spread) of family size and compactness. 
-
-**Note!**
-I decided to analyze contact density using the VDW radii of atoms calculation (which uses angstrom as units), just because this calculation accounts for the sizes and repulsion forces between different atoms within a protein structure, whereas the other contact density measurements are arbitrary distances to separate "close" atoms and "farther away" atoms; additionally, four different measurements of contact density is unneccessary (in this instance) and can quickly clutter visualizations and graphs further on. 
 
 
 #### Distribution of Surface Irregularity
@@ -332,8 +317,6 @@ proteins_train %>%
 ```
 
 
-The distribution of surface irregularity (in terms of core-to-surface distance standard deviation) is right-skewed with high outliers on the right end of the plot; the median distance standard deviation is 6.36, with a spread (in terms of IQR) of 3.33; visually, its spread is smaller compared to the IQR (spread) of family size.
-
 
 #### Distribution of Length
 
@@ -357,9 +340,6 @@ proteins_train %>%
             max_length = max(length_full),
             min_length = min(length_full))
 ```
-
-
-The distribution of length (in terms of number of amino acids in the sequence) is right-skewed with high outliers on the right end of the plot, and one extremely high outlier (4128 amino acids); the median length of a protein structure is 285 amino acids, with a spread (in terms of IQR) of 204 amino acids; visually, its spread is smaller compared to the IQR (spread) of family size, compactness, and core-to-surface distance standard deviation.
 
 
 #### Distribution of Intrasubunit Hydrogen Bonds
@@ -386,30 +366,27 @@ proteins_train %>%
 ```
 
 
-The distribution of intrasubunit hydrogen bonds is right-skewed with several high outliers on the right end of the plot; the median amount of hydrogen bonds of a protein structure is 261 bonds, with a spread (in terms of IQR) of 293.75 bonds; visually, its spread is smaller compared to the IQR (spread) of family size, but slightly larger than the other analyzed variables above.
 
-
-#### Size of Protein by Subunit Type
+#### Size of Protein by Oligomeric State
 
 ```{r boxplot-subunit-length}
 ggplot(proteins_train, aes(x = length_full, 
-                     y = subunit_type, 
-                     fill = subunit_type)) + 
+                     y = oligomeric_state, 
+                     fill = oligomeric_state)) + 
   geom_boxplot() + 
   labs(x = "Length of Structure",
        y = NULL, 
-       title = "Distribution of Protein Structure Length Across Subunit Types", 
+       title = "Distribution of Protein Structure Length Across Oligomeric States", 
        fill = NULL) + 
   theme_minimal() +
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
 ```
 
-From this visualization, it appears that the Monomer, Homodimer, and Homotetramer subunit types all have roughly similar median lengths (measured in number of amino acids) of their structures, with the Homotrimer type appearing to have the lowest median length. The Monomer type appears to have the largest spread when looking at IQR, while the three other subunit distributions appear to have roughly similar spreads when lookig at IQR. All distributions are right-skewed and have several outliers, with the Monomer distribution having an extremely high outlier. 
 
 ```{r sum-stats-subunit_length, echo=TRUE}
 proteins_train %>% 
-  group_by(subunit_type) %>% 
+  group_by(oligomeric_state) %>% 
   summarize(median_length = median(length_full), 
             Q1 = quantile(length_full, probs = 0.25), 
             Q3 = quantile(length_full, probs = 0.75), 
@@ -418,32 +395,30 @@ proteins_train %>%
             min_length = min(length_full))
 ```
 
-The above summary statistics support these conclusions, as the Homotrimer type has the lowest median structure length at 245.5 amino acids per protein structure and the smallest spread across the four types with an IQR of 159. While the subunit types do have roughly similar median protein structure lengths, the Homotetramer type has the highest median length at 308.0 amino acids per protein structure. The Monomer type has the largest spread across the four types with an IQR of 222. We can identify the Monomer type's extreme outlier to be a protein structure of 4,218 amino acids. 
 
 
-
-#### Surface Area Across Subunit Type
+#### Surface Area Across Oligomeric State
 
 
 ```{r boxplot-subunit-surfarea}
 ggplot(proteins_train, aes(x = surface_area, 
-                     y = subunit_type, 
-                     fill = subunit_type)) + 
+                     y = oligomeric_state, 
+                     fill = oligomeric_state)) + 
   geom_boxplot() + 
   labs(x = "Surface Area of Structure",
        y = NULL, 
-       title = "Distribution of Protein Surface Area Across Subunit Types", 
+       title = "Distribution of Protein Surface Area Across Oligomeric States", 
        fill = NULL) + 
   theme_minimal() +
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('maroon', 'dodgerblue4', 'lightskyblue2', 'palevioletred3'))
 ```
 
-From this visualization, it appears the Homotetramer type has the highest median surface area and largest spread (when looking at IQR) compared to the other subunit types, and the Monomer type appears to have the lowest median surface area and the lowest spread (when looking at IQR). All distributions are right-skewed with several outliers; the Homodimer and Monomer distributions seem to have extremely high outliers as well. 
+
 
 ```{r sum-stats-subunit-surfarea}
 proteins_train %>% 
-  group_by(subunit_type) %>% 
+  group_by(oligomeric_state) %>% 
   summarize(median_sf = median(surface_area), 
             Q1 = quantile(surface_area, probs = 0.25), 
             Q3 = quantile(surface_area, probs = 0.75), 
@@ -452,21 +427,19 @@ proteins_train %>%
             min_sf = min(surface_area))
 ```
 
-The summary statistics above support these conclusions; the Homotetramer type has the highest median surface area at 27,473.35 angstrom squared, as well as the largest spread (when looking at IQR) at 13,739.83 angstrom squared. The Monomer type has the lowest median surface area at 10,952.92 angstrom squared and the lowest spread (IQR) as well, at 6,680.84 angstrom squared; we can also identify its extremely high outlier as a surface area of 103,518.54 angstrom squared. 
 
 
-
-#### Surface Irregularity Across Subunit Type
+#### Surface Irregularity Across Oligomeric State
 
 
 ```{r boxplot-subunit-stddev_dist}
 ggplot(proteins_train, aes(x = Surface_Dist_StdDev, 
-                     y = subunit_type, 
-                     fill = subunit_type)) + 
+                     y = oligomeric_state, 
+                     fill = oligomeric_state)) + 
   geom_boxplot() + 
   labs(x = "Distance (Std Dev)",
        y = NULL, 
-       title = "Surface Irregularity (Shape) of Protein Across Subunit Type", 
+       title = "Surface Irregularity (Shape) of Protein Across Oligomeric State", 
        subtitle = "Measured as the Standard Deviation of Core-to-Surface Distance", 
        fill = NULL) + 
   theme_minimal() +
@@ -474,63 +447,59 @@ ggplot(proteins_train, aes(x = Surface_Dist_StdDev,
   scale_fill_manual(values = c('maroon', 'dodgerblue4', 'lightskyblue2', 'palevioletred3'))
 ```
 
-From this visualization, it appears that the Homodimer type has the highest median standard deviation of core-to-surface distance, but seems to have a roughly similar spread (in terms of IQR) to the Monomer type. The Monomer type, interestingly, appears to have the *lowest* median core-to-surface distance standard deviation, though its median seems to be similar to the Homotrimer and Homotetramer types' medians. All distributions are right-skewed with several outliers, with the Homodimer and Homotrimer (and potentially even the Homotetramer) distributions having extremely high outliers. 
 
 ```{r sum-stats-subunit-stddev_dist}
 proteins_train %>% 
-  group_by(subunit_type) %>% 
-  summarize(median_sf = median(Surface_Dist_StdDev), 
+  group_by(oligomeric_state) %>% 
+  summarize(median_sf = median(Surface_Dist_StdDev, na.rm = TRUE), 
             Q1 = quantile(Surface_Dist_StdDev, probs = 0.25, na.rm = TRUE), 
             Q3 = quantile(Surface_Dist_StdDev, probs = 0.75, na.rm = TRUE), 
             IQR = Q3 - Q1, 
-            max_sf = max(Surface_Dist_StdDev),
-            min_sf = min(Surface_Dist_StdDev))
+            max_sf = max(Surface_Dist_StdDev, na.rm = TRUE),
+            min_sf = min(Surface_Dist_StdDev, na.rm = TRUE))
 ```
 
-The summary statistics cannot adequately support these conclusions; the Homotetramer type has the highest median standard deviation of core-to-surface distance at 6.03 angstrom, as data is missing for the Homodimer and Monomer types. The Homotrimer type has the lowest median distance standard deviation across the four types (at 5.645 angstrom) due to NA's for the Monomer and Homodimer groups. Interestingly, the Homotetramer has the smallest spread in this table (IQR) at 1.82 angstrom. We can also identify the Homotrimer type's extremely high outlier of a distance standard deviation of 39.97 angstrom. 
 
 
-#### Subunit Type by Protein Function
+#### Oligomeric State by Protein Function
 
 
 ```{r bar-subunit-function-prop}
 ggplot(proteins_train, aes(y = Function_Class, 
-                     fill = subunit_type)) + 
+                     fill = oligomeric_state)) + 
   geom_bar(position = "fill") + 
   labs(x = "Proportion",
        y = "Function", 
-       title = "Proportion of Subunit Type by Protein Function", 
-       fill = "Subunit Type") + 
+       title = "Proportion of Oligomeric State by Protein Function", 
+       fill = "Oligomeric State") + 
   theme_minimal() +
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'palevioletred3', 'dodgerblue4')) 
 ```
 
-From this visualization, it appears that the Monomer subunit group makes up the largest proportion across all functional protein classes, with the Signaling functional protein appearing to have the highest proportion of the Monomer subunit type. The Homodimer and Homotrimer subunit types make up a minimal proportion of functional proteins compared to the Monomer and Homodimer types; it is difficult to tell between them which as the lowest proportions. 
 
 
 
-#### Family Size Across Subunit Type
+#### Family Size Across Oligomeric State
 
 
 ```{r boxplot-fam_size-subunit}
 ggplot(proteins_train, aes(x = foldseek_family_size, 
-                     y = subunit_type, 
-                     fill = subunit_type)) + 
+                     y = oligomeric_state, 
+                     fill = oligomeric_state)) + 
   geom_boxplot() + 
   labs(x = "Family Size",
        y = NULL, 
-       title = "Family Size of Protein Structure Across Subunit Type", 
+       title = "Family Size of Protein Structure Across Oligomeric State", 
        fill = NULL) + 
   theme_minimal() +
   theme(legend.position = "none") + 
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
 ```
 
-From this visualization,it appears that the Homotetramer type has the highest median count of family size (or amount of similarly-structured proteins) with the smallest spread (when looking at IQR). The Monomer type has the lowest median count of family size across the four distributions, but has the largest spread when looking at IQR. The Homotrimer and Homodimer types appear to have roughly similar median counts, but the Homodimer distribution has a larger spread than the Homotrimer when looking at IQR; it appears the Homodimer type has the largest spread (IQR) across the four distributions. All types are left-skewed distributions with the exception of the Monomer type distribution, which is right-skewed with several outliers. The Homotetramer type distribution also has low outliers. 
 
 ```{r sum-stats-fam_size-subunit}
 proteins_train %>% 
-  group_by(subunit_type) %>% 
+  group_by(oligomeric_state) %>% 
   summarize(median_fam_size = median(foldseek_family_size), 
             Q1 = quantile(foldseek_family_size, probs = 0.25), 
             Q3 = quantile(foldseek_family_size, probs = 0.75), 
@@ -538,8 +507,6 @@ proteins_train %>%
             max_fam_size = max(foldseek_family_size),
             min_fam_size = min(foldseek_family_size))
 ```
-
-The above summary statistics support these conclusions; the Homotetramer type has the highest median count of family size at 909 similar protein structures, but has the smallest spread (IQR) at 388 similar matches. The Monomer type has the lowest median count of family size at 283 similar matches. The Homodimer type has the largest spread (IQR) at 686.5 similar matches.
 
 
 #### **Analysis of Association Between Variables Using Regression Models**
@@ -628,10 +595,6 @@ ggplot(proteins_train_filtrd, mapping = aes(x = contact_density_vdw,
 ```
 
 
-It does not appear that there is a linear relationship or association between the residue-residue contact of a protein structure and the family size of the protein structure for any of the subunit types.
-
-***Note!*** 
-I decided to analyze contact density using the VDW radii of atoms calculation, just because this calculation accounts for the sizes and repulsion forces between different atoms within a protein structure!
 
 ##### Family Size by Surface Area-to-Volume Ratio
 
@@ -645,8 +608,6 @@ ggplot(proteins_train_filtrd, mapping = aes(x = surf_area_vol_ratio,
   theme_minimal() 
 ```
 
-
-It does not appear that there is a linear relationship or association between the surface area-to-volume ratio of protein structure and the family size of the protein structure for any of the subunit types.
 
 ##### Family Size by Compactness
 
@@ -674,8 +635,6 @@ ggplot(proteins_train_filtrd, mapping = aes(x = compactness,
 ```
 
 
-It does not appear that there is a linear relationship or association between compactness of protein structure and the family size of the protein structure for any of the subunit types.
-
 ##### Family Size by Intrasubunit Hydrogen Bonds
 
 ```{r}
@@ -701,33 +660,21 @@ proteins_train_filtrd %>%
 ```
 
 
-It does not appear that there is a linear relationship or association between the number of hydrogen bonds within a protein structure and the family size of the protein structure for any of the subunit types.
-
-
-Because there does not seem to be any linear relationship or association between any of these variables and our predictor variable (`foldseek_family_size`, or family size of a protein structure), one next step we could do to analyze relationships *between* variables and thus predict trends, would be to evaluate the relationship of the *intersection* of these variables with family size of a protein structure! 
-
-```{r}
-proteins_train_filtrd %>% 
-  select(-code, -chain_name, -subunit_type, -sym, -accession, -resol, -Organism, 
-         -foldseek_family_size, -Function_Class) %>% 
-  cor(use = "complete.obs")
-```
-
 
 ##### **Building Linear Regression Model**
 
 ```{r}
 m_logffs_filtrd <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
-                      + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity + Surface_Dist_StdDev, 
+                      + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity 
+                      + Surface_Dist_StdDev + sym + oligomeric_state + Function_Class, 
                       data = proteins_train_filtrd)
-coefficients <- tidy(m_logffs_filtrd)
+tidy(m_logffs_filtrd)
 ```
 
 ```{r}
-coefficients %>%
-  select(term, estimate) %>%
-  mutate(estimate_exp = exp(estimate))
+glance(m_logffs_filtrd)
 ```
+
 
 ```{r}
 augment(m_logffs_filtrd) %>% 
@@ -739,7 +686,93 @@ augment(m_logffs_filtrd) %>%
 ```
 
 
-##### **Building Linear Regression Model With Subunit Type Added**
 
+```{r}
+m_logffs_filtrd2 <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
+                      + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity 
+                      + Surface_Dist_StdDev + sym + oligomeric_state + Function_Class 
+                      + contact_density_3.5A + contact_density_4A + contact_density_4.5A, 
+                      data = proteins_train_filtrd)
+tidy(m_logffs_filtrd2)
+```
+
+```{r}
+glance(m_logffs_filtrd2)
+```
+
+
+```{r}
+augment(m_logffs_filtrd2) %>% 
+  ggplot(m_logffs_filtrd2, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(color = 'violetred4', alpha = 0.5) +
+  geom_hline(yintercept = 0, color = 'black', lty = 2) +
+  labs(x = "Predicted Family Size", y = "Residuals") + 
+  theme_minimal()
+```
+
+
+```{r}
+m_logffs_filtrd3 <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
+                      + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity 
+                      + Surface_Dist_StdDev + sym + oligomeric_state + Function_Class 
+                      + contact_density_3.5A + contact_density_4A + contact_density_4.5A 
+                      + compactness_residues, 
+                      data = proteins_train_filtrd)
+tidy(m_logffs_filtrd3)
+```
+
+```{r}
+glance(m_logffs_filtrd3)
+```
+
+```{r}
+m_logffs_filtrd4 <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
+                      + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity 
+                      + Surface_Dist_StdDev + sym + oligomeric_state + Function_Class 
+                      + contact_density_3.5A + contact_density_4A + contact_density_4.5A 
+                      + compactness_residues + compactness_surfarea + compactness_vdwvolume, 
+                      data = proteins_train_filtrd)
+tidy(m_logffs_filtrd4)
+```
+
+```{r}
+glance(m_logffs_filtrd4)
+```
+
+
+##### **Backwards Stepwise Selection Model**
+
+```{r}
+m_logffs_final <- MASS::stepAIC(m_logffs_filtrd4, direction = "backward")
+```
+
+```{r}
+augment(m_logffs_final) %>% 
+  ggplot(m_logffs_final, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(color = 'violetred4', alpha = 0.5) +
+  geom_hline(yintercept = 0, color = 'black', lty = 2) +
+  labs(x = "Predicted Family Size", y = "Residuals") + 
+  theme_minimal()
+```
+
+
+```{r}
+tidy(m_logffs_final) %>% 
+  select(term, estimate) %>%
+  mutate(estimate_exp = exp(estimate))
+```
+
+
+##### **Calculating RMSE for Training and Testing Data**
+
+```{r}
+pred_sel <- predict(m_logffs_final, proteins_train_filtrd)
+sqrt(mean((proteins_train_filtrd$foldseek_family_size - pred_sel)^2))
+```
+
+```{r}
+test_pred_sel <- predict(m_logffs_final, proteins_test)
+sqrt(mean((proteins_test$foldseek_family_size - test_pred_sel)^2))
+```
 
 
