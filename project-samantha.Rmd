@@ -13,49 +13,11 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 
 ## Introduction
 
-Many of the characteristics of humans (and almost every living organism on Earth) are determined by genetics, such as height, eye color, and hair color. Beyond even our physical characteristics, our genes code for less apparent traits, such as higher risks for certain medical conditions like heart disease or high blood pressure. There is a nearly infinite amount of variation in the human genome that contributes to these different traits and conditions, created by millions of years of evolution. One driving factor in the evolution of our genetics are *mutations*, or changes, in our genetic code, that can be harmful (deleterious), with many of these causing genetic disorders, such as cystic fibrosis or sickle cell disease, through the loss of function of (or wrong expression of) a protein. However, mutations can also have no real, noticeable affect (neutral mutations); these neutral mutations slowly accummulate across populations, and lead to the variations between humans that we see today.
+Many of the characteristics of humans (and almost every living organism on Earth), such as height, eye color, and hair color, are determined by genetics. Beyond even our physical characteristics, our genes code for less apparent traits, such as higher risks for certain medical conditions like heart disease or high blood pressure. There is a nearly infinite amount of variation in the human genome that contributes to these different traits and risks, created by millions of years of evolution. One driving factor in the evolution of our genetics are *mutations*, or changes, in our genetic code, that can be harmful (deleterious), with many of these causing genetic disorders, such as cystic fibrosis or sickle cell disease, through the loss of function of (or wrong expression of) a protein. However, mutations can also have no real, noticeable affect (neutral mutations); these neutral mutations slowly accummulate across populations, and lead to the variations between humans that we see today.
 
-One of the reasons that neutral mutations can remain in the genome of an organism and be passed down is due to the **mutational robustness** of proteins; **mutational robustness** can be defined (in this instance) as a protein structure's ability to absorb sequence changes, or mutations, without its stability, shape/structure, or function being changed or affected by the mutation. But what characteristics of a protein enable it to have high mutational robustness? How do you quantify mutational robustness? Researchers Srijita Acharaya and Sucharita Dey conducted a recent study to evaluate these questions, and provided public access to their [collected data](https://figshare.com/articles/dataset/_b_Protein_size_geometry_and_oligomeric_state_shape_mutational_robustness_b_/33588613?file=68432056), which I was able to find through [**Figshare.**](https://figshare.com/ndownloader/articles/33588613/versions/1) 
+One of the reasons that neutral mutations can remain in the genome of an organism and be passed down is due to the **mutational robustness** of proteins; **mutational robustness** can be defined (in this instance) as a protein structure's ability to absorb sequence changes, or mutations, without its stability, shape/structure, or function being changed or affected by the mutation. But what properties of a protein enable it to have high mutational robustness? How do you quantify mutational robustness? Researchers Srijita Acharaya and Sucharita Dey conducted a recent study to evaluate these questions, and provided public access to their [collected data](https://figshare.com/articles/dataset/_b_Protein_size_geometry_and_oligomeric_state_shape_mutational_robustness_b_/33588613?file=68432056), which I was able to find through [**Figshare.**](https://figshare.com/ndownloader/articles/33588613/versions/1) 
 
-The data is split across four separate datasets, where each observation in each dataset represents a specific protein, and each column represents a certain characteristic of the protein. The datasets are separated by type of subunit, or amino acid sequence/chain (i.e., building blocks), of a protein structure. Though the data was collected across multiple different datasets, the variables were almost exactly the same across all sets, with a few minor variations. A **codebook** is provided below. 
-
-| Variable                      |  Description
-|:----------------|:--------------------------------
-|`code`                         | An identifying code for a particular protein structure
-|`chain_name`                   | The location of the protein structure within/on a larger/multi-unit molecule  
-|`nsub2`                        | Number of subunits in protein structure
-|`sym`                          | A letter and number combination describing the symmetry of the protein structure
-|`accession`                    | An identifying letter and number combination code for a protein structure that is more specificly formatted than *code* and *chain_name*
-|`resol`                        | A measure of detail at which a protein structure was determined and identified by researchers/research methods; a smaller measurement corresponds to a finer-detailed structure
-|`length_full`                  | Length of protein structure calculated by number of amino acids in the sequence/chain
-|`Organism`                     | Organism from which protein structure was sampled 
-|`foldseek_family_size`         | The number of proteins in an open-source genome database with a similar structure to that of the specified protein, using the software tool Foldseek
-|`blast_hits_cov80_eval01_uni50`| Where Foldseek matched similar protein structures, BLAST matched similar *sequences* using a different open-source genome database
-|`compactness`                  | A measure of how tightly "packed" a protein structure was in terms of its core residues' ratio to the total residues of the protein structure, the surface area, and the volume of the structure; however, original dataset does not clearly state a concrete formula or method used to calculate the values for this variable.
-|`surf_area_vol_ratio`          | The surface area of the protein structure (measured in angstrom squared) divided by the total volume of the protein structure (measured in angstrom cubed)
-|`Intrasubunit_HBonds`          | The number of hydrogen bonds within the protein structure
-|`contact_density_3.5A`         | The amount of residue-residue contact between heavy atoms (atoms other than hydrogen) at a distance of roughly 3.5 angstrom, divided by the total number of residues in the protein structure; a ratio used to approximately measure how tightly packed a protein structure is
-|`contact_density_4A`           | The amount of residue-residue contact between heavy atoms (atoms other than hydrogen) at a distance of roughly 4.0 angstrom, divided by the total number of residues in the protein structure
-|`contact_density_4.5A`         | The amount of residue-residue contact between heavy atoms (atoms other than hydrogen) at a distance of roughly 4.5 angstrom, divided by the total number of residues in the protein structure
-|`contact_density_vdw`          | The amount of residue-residue contact between heavy atoms (atoms other than hydrogen), using a distance formula with the atoms' van der Waals radii calculated into it, +0.5 angstrom; a calculation that can be better generalized across protein structures with different types of atoms, as VDW measures the "effective size" of an atom by accounting for repulsion forces between it and the approaching atom
-|`core_hydrophobicity`          | The measure of hydrophobicity of a protein structure's core, though there is no clear or concrete mention of a formula used to calculate the measure
-|`VDW_Volume`                   | An estimated measure of a protein structure's volume, using van der Waals calculation of atoms' radii 
-|`Surface_Dist_StdDev`          | From the average distance of a protein structure's center of mass to its surface atoms, a standard deviation of that distance is calculated; the reasoning being that a standard deviation closer to zero indicates a more spherical, globe-like shape, and a higher-number standard deviation indicates an elongated, or irregular, structure shape
-|`core_residues`                | The number of residues within a protein structure that have relative solvent accessibility of less than 25%, calculated using the computer program NACCESS
-|`surface_residues`             | The number of residues within a specified protein structure that are calculated to be solvent-exposed, also through the computer program NACCESS
-|`surface_area`                 | The surface area, in angstrom squared, of a protein structure
-|`Function_Class`               | The specified proteins' function, such as an enzyme, transport protein, etc.
-
-
-From these variables, it is hard to tell how exactly mutational robustness will be evaluated, analyzed, and predicted. To evaluate and identify whether a protein structure exhibits robustness to mutations, one of the variables, `foldseek_family_size`, also contains the *sequences* of each of the similar/matched protein structures; in this case, a large(er) family size of a particular protein structure indicates many protein structures that, because they have near-similar structures, therefore have similar shape, function, and stability. The reasoning follows that these protein structures that have large(er) family sizes, because they have similar shape, function, and stability while having many varied sequences of amino acids/genes between them, indicates these protein structures can tolerate more variance (mutations!) in amino acid/genetic sequencing, and are thus mutationally robust. Though not a perfectly direct measure of mutational robustness, it is still a variable that can be very helpful in further predictions and inferences of mutational robustness when given a protein structure. 
-
-
-The authors of this dataset, researchers in the field of bioinformatics, have narrowed down key characteristics (variables) that can significantly contribute to mutational robustness of a protein structure. These variables include protein size and length, number of subunits, internal packing (compactness), shape of the protein (by looking at overall surface irregularity), and location of hydrogen bonds within the protein. Using these characteristics, as well as exploring other possible contributing or confounding variables in this dataset, such as `Function_Class` or `surf_area_vol_ratio`, I hope to evaluate the relationship between *all* of these variables and family size of a protein structure, to first infer how the variables contribute to the structures' mutational robustness, and to then be able to **predict** mutational robustness of a protein structure using the results of my findings from this dataset. 
-
-
-### Data Wrangling
-
-```{r tidyverse}
+```{r loading-libraries}
 library(tidyverse)
 library(tidymodels)
 library(GGally)
@@ -67,6 +29,54 @@ homodimer <- read_csv("protein-datasets/homodimer_dataset.csv")
 homotrimer <- read_csv("protein-datasets/homotrimer_dataset.csv")
 homotetramer <- read_csv("protein-datasets/homotetramer_dataset.csv")
 ```
+
+The data is split across four separate datasets, where each observation in each dataset represents a specific protein, and each column represents a certain characteristic of the protein. The datasets are separated by the class of a protein structure: monomers, homodimers, homotrimers, and homotetramers. Monomers are defined as being built of one subunit, dimers by two, trimers by three, and tetramers by four; in this study, the researchers chose proteins that were made up of similar subunits, and are thus known as homo-oligomers (thus giving a protein the classification of *homodimer* compared to just *dimer*).
+
+The `monomer` dataset has `r nrow(monomer)` rows and `r ncol(monomer)` columns.
+
+The `homodimer` dataset has `r nrow(homodimer)` rows and `r ncol(homodimer)` columns.
+
+The `homotrimer` dataset has `r nrow(homotrimer)` rows and `r ncol(homotrimer)` columns.
+
+The `homotetramer` dataset has `r nrow(homotetramer)` rows and `r ncol(homotetramer)` columns.
+
+Though the data was collected across multiple different datasets, the variables were almost exactly the same across all sets, with a few minor variations. A **codebook** is provided below. 
+
+| Variable                      |  Description
+|:----------------|:--------------------------------
+|`code`                         | An identifying code for a particular protein structure
+|`chain_name`                   | The location of the protein structure within/on a larger/multi-unit molecule  
+|`nsub2`                        | Number of subunits of the protein structure
+|`sym`                          | A letter and number combination describing the symmetry of the protein structure (i.e., how the protein structure is folded)
+|`accession`                    | An identifying letter and number combination code for a protein structure that is more specificly formatted than *code* and *chain_name*
+|`resol`                        | A measure of detail at which a protein structure was determined and identified by researchers/research methods; a smaller measurement corresponds to a finer-detailed structure
+|`length_full`                  | Length of protein structure, defined as the number of amino acids in the sequence of the chain
+|`Organism`                     | Organism from which protein structure was sampled 
+|`foldseek_family_size`         | The number of proteins in an open-source genome database with a similar structure to that of the specified protein, using the software tool Foldseek
+|`blast_hits_cov80_eval01_uni50`| Where Foldseek matched similar protein structures, BLAST matched similar *sequences* using a different open-source genome database
+|`compactness`                  | A measure of how tightly "packed" a protein structure was in terms of its core residues' ratio to the total residues of the protein structure, the surface area, and the volume of the structure; however, original dataset does not clearly state a concrete formula or method used to calculate the values for this variable
+|`surf_area_vol_ratio`          | The surface area of the protein structure (measured in angstrom squared) divided by the total volume of the protein structure (measured in angstrom cubed)
+|`Intrasubunit_HBonds`          | The number of hydrogen bonds within the subunit of the protein structure
+|`contact_density_3.5A`         | The average amount of residue-residue contact between heavy atoms (atoms other than hydrogen) at a distance of roughly 3.5 angstrom, divided by the total number of residues in the protein structure; a ratio used to approximately measure how tightly packed a protein structure is
+|`contact_density_4A`           | The average amount of residue-residue contact between heavy atoms (atoms other than hydrogen) at a distance of roughly 4.0 angstrom, divided by the total number of residues in the protein structure
+|`contact_density_4.5A`         | The average amount of residue-residue contact between heavy atoms (atoms other than hydrogen) at a distance of roughly 4.5 angstrom, divided by the total number of residues in the protein structure
+|`contact_density_vdw`          | The average amount of residue-residue contact between heavy atoms (atoms other than hydrogen), using a distance formula with the atoms' van der Waals radii calculated into it, +0.5 angstrom; a calculation that can be better generalized across protein structures with different types of atoms, as VDW measures the "effective size" of an atom by accounting for repulsion forces between it and another atom
+|`core_hydrophobicity`          | The measure of hydrophobicity of a protein structure's core, though there is no clear or concrete mention of a formula used to calculate the measure
+|`VDW_Volume`                   | An estimated measure of a protein structure's volume, using van der Waals calculation of atoms' radii 
+|`Surface_Dist_StdDev`          | From the average distance (measured in angstrom) of a protein structure's center of mass to its surface atoms, a standard deviation of that distance is calculated; the reasoning being that a standard deviation closer to zero indicates a more spherical, globe-like shape, and a higher-number standard deviation indicates an elongated, or irregular, structure shape
+|`core_residues`                | The number of residues within a protein structure that have relative solvent accessibility of less than 25%, calculated using the computer program NACCESS
+|`surface_residues`             | The number of residues of a specified protein structure that are calculated to be solvent-exposed, also through the computer program NACCESS
+|`surface_area`                 | The surface area, in angstrom squared, of a protein structure
+|`Function_Class`               | The specified proteins' function, such as an enzyme, transport protein, etc.
+
+
+From these variables, it is hard to tell how exactly mutational robustness will be evaluated, analyzed, and predicted. To evaluate and identify whether a protein structure exhibits robustness to mutations, one of the variables, `foldseek_family_size`, also contains the *sequences* of each of the matched protein structures; in this case, a large(er) family size of a particular protein structure indicates more proteins that have a near-similar structure, regardless of function. The reasoning follows that these protein structures that have large(er) family sizes, because they have a similar baseline structure while having many varied sequences of amino acids/genes between them, indicates these protein structures can tolerate more variance (mutations!) while maintaining its structure, stability, and function, and are thus mutationally robust. Though not a perfectly direct measure of mutational robustness, it is still a variable that can be very helpful in further predictions and inferences of mutational robustness when given a protein structure. 
+
+
+The authors of this dataset, researchers in the field of bioinformatics, have narrowed down key characteristics (variables) that can significantly contribute to mutational robustness of a protein structure. These variables include protein size and length, number of subunits, internal packing (compactness), shape of the protein (by looking at overall surface irregularity and symmetry), and location of hydrogen bonds within the protein. Using these characteristics, as well as exploring other possible contributing or confounding variables in this dataset, such as `Function_Class` or `surf_area_vol_ratio`, I hope to evaluate the relationship between *all* of these variables and family size of a protein structure, to first infer how the variables contribute to the structures' mutational robustness, and to then be able to **predict** mutational robustness of a protein structure using the results of my findings from this dataset. 
+
+
+### Data Wrangling
 
 After reading in the four datasets, I first wanted to use the `glimpse()` function to look at each dataset's number of rows and columns, data types for each variable, and spot any variations between variable names that could impact the data wrangling and exploratory analysis steps.
 
@@ -86,7 +96,7 @@ glimpse(homotrimer)
 glimpse(homotetramer)
 ```
 
-After combing through each dataset, I spotted a slight variation in the variable `Intrasubunit_HBonds` in the `monomer` data frame compared to the other three; it was recorded as `Intrasubunit_HBond.1` instead. Using the `rename()` function from `**dplyr**`, I matched the variable names so that the variable matched across all the datasets!
+After combing through each dataset, I spotted a slight variation in the variable `Intrasubunit_HBonds` in the `monomer` data frame compared to the other three; it was recorded as `Intrasubunit_HBond.1` instead. Using the `rename()` function from `**dplyr**`, I matched the variable names so that the variable matched across all the datasets. 
 
 ```{r mono-col_rename}
 monomer <- monomer %>% 
@@ -95,17 +105,19 @@ monomer <- monomer %>%
   mutate(oligomeric_state = "Monomer")
 ```
 
-```{r}
+```{r homodimer-col_rename}
 homodimer <- homodimer %>% 
   mutate(oligomeric_state = "Homodimer")
 ```
 
-```{r}
+```{r homotrimer-col_rename}
 homotrimer <- homotrimer %>% 
   mutate(oligomeric_state = "Homotrimer")
 ```
 
-However, there were some variables that had more glaring variations between the datasets than the problem mentioned above. The `chain_name` variable does not appear in the `monomer` dataset and thus has no values for that variable; in order to join these data sets together, one thing to do would be to have the same variables across all the datasets; therefore, my next step was to add the `chain_name` variable to the `monomer` dataset, and place NA's as its values.   
+However, there were some variables that had more glaring variations between the datasets than the problem mentioned above. The `chain_name` variable does not appear in the `monomer` dataset and thus has no values for that variable; in order to join these data sets together, one thing to do would be to have the same variables across all the datasets; therefore, my next step was to add the `chain_name` variable to the `monomer` dataset, and place NA's as its values.  
+
+Additionally, because each of the datasets were separated according to their oligomerization state, there was no dedicated column that classified each separate protein by its oligomeric state. This prompted me to add a column titled `oligomeric_state` to each dataset before joining them together.
 
 ```{r homotetra-select, include=FALSE}
 homotetramer %>% 
@@ -119,7 +131,7 @@ homotetramer <- homotetramer %>%
   mutate(oligomeric_state = "Homotetramer")
 ```
 
-The final visible variation across the four datasets was the appearance of two variables in the `homotetramer` dataset that do not appear in the other three; the variables `PDB_ID` and `Entity_ID`. After some investigating, I concluded that these two additional variables were unnecessary and redundant to keep, as the values in those variables were already recorded in the values of the `code` variable. After removing those two variables, I was finally able to join the datasets together into one!
+The final visible variation across the four datasets was the appearance of two variables in the `homotetramer` dataset that do not appear in the other three; the variables `PDB_ID` and `Entity_ID`. After some investigating, I concluded that these two additional variables were unnecessary and redundant to keep, as the values in those variables were already recorded in the values of the `code` variable. After removing those two variables, I was finally able to join the datasets together into one.
 
 ```{r bind_rows-for-all-data, include=FALSE}
 proteins <- bind_rows(monomer, homodimer, homotrimer, homotetramer)
@@ -128,7 +140,7 @@ proteins %>%
   arrange(desc(oligomeric_state))
 ```
 
-```{r}
+```{r compactness-variables}
 proteins <- proteins %>% 
   mutate(compactness_residues = core_residues / (core_residues + surface_residues)) %>% 
   mutate(compactness_residues = round(compactness_residues, digits = 4)) %>% 
@@ -136,6 +148,7 @@ proteins <- proteins %>%
          compactness_vdwvolume = round((core_residues / VDW_Volume), digits = 4))
 ```
 
+Once all the datasets were joined together into one, I felt hesitant to use the `compactness` variable in any generated models due to there being no clear method described as to how it was calculated; therefore, I decided to add three columns that calculated compactness as described in the source, but individually. These columns were `compactness_residues`, defined as the proportion of core residues in the protein relative to the total residues in the protein and calculated by dividing `core_residues` by the sum of `core_residues` and `surface_residues`. The second column is `compactness_surfarea`, defined as the proportion of core residues in the protein relative to the total surface area of the protein (in angstrom squared) and calculated by dividing `core_residues` by `surface_area`. The last column is `compactness_vdwvolume`, defined as the proportion of core residues in the protein relative to the total volume of the protein (where volume is calculated using Van der Waal's radii), and calculated by dividing `core_residues` by `VDW_Volume`.
 
 ```{r organizing-dataset, include=FALSE}
 proteins <- proteins %>% 
@@ -150,7 +163,9 @@ Lastly, I need to check for any missing values in my completed dataset; while I 
 colSums(is.na(proteins))
 ```
 
-From this step, we can see that we got the 11,076 missing values of our `monomer` subunit type in the `chain_name` variable, but the missing values in the `Surface_Dist_StdDev` variable were unexpected! As we continue on to the Exploratory Data Analysis, it would be wise to keep this in the back of our minds as we explore the data, plot relationships between variables, and calculate summary statistics. 
+From this step, we can see that we got the 11,076 missing values of our `monomer` subunit type in the `chain_name` variable, but the missing values in the `Surface_Dist_StdDev`, `compactness_residues`, and `compactness_surfarea` variables were unexpected. Throughout Exploratory Data Analysis, it would be wise to keep this in the back of our minds as we explore the data, plot relationships between variables, and calculate summary statistics. 
+
+After cleaning the datasets and joining them, the complete `proteins` dataset has `r nrow(proteins)` rows and `r ncol(proteins)` columns. 
 
 #### Splitting the Dataset
 
@@ -163,6 +178,7 @@ proteins_train <- training(proteins_split)
 proteins_test <- testing(proteins_split)
 ```
 
+My next step was to split the new `proteins` dataset into a training dataset and a testing dataset in order to evaluate the predictive accuracy of the linear regression models to be used for this project. By setting aside data unseen and unused by a linear regression model (that was built on the training dataset), the model's predictive ability can be properly assessed without concern of bias. This left a `proteins_train` dataset with `r nrow(proteins_train)` rows and `r ncol(proteins_train)` columns. 
 
 ### Exploratory Data Analysis
 
@@ -188,15 +204,16 @@ ggplot(data = proteins_train, mapping = aes(x = oligomeric_state,
   scale_fill_manual(values = c('violetred4', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
 ```
 
+From this visualization, it appears the Monomer structure has the most observations in this dataset, and the Homotrimer has the least; the Homotetramer type has the second lowest, and the Homodimer type has the second highest, with a dramatic difference in count (when looking at range) between the two highest counts and the two lowest. *Note:* All visualizations and tables throughout the Exploratory Data Analysis are generated using the `proteins` training data. 
 
-```{r sum-stats-type_distrbn, echo=TRUE}
+```{r sum-stats-type_distrbn}
 proteins_train %>% 
   count(oligomeric_state) %>% 
-  mutate(type_perc = n / sum(n)) %>% 
-  mutate(type_perc = round(type_perc, digits = 3))
+  mutate(perc = n / sum(n)) %>% 
+  mutate(perc = round(perc, digits = 3))
 ```
 
-
+The table above supports this claim, as the Monomer structure has the highest count in the dataset at 8,875 observations and accounts for 47.8% of the data, while the Homotrimer structure has the lowest count of observations at 585, accounting for only 3.2% of the data.
 
 
 #### Protein Function Analysis
@@ -216,16 +233,16 @@ ggplot(proteins_train, aes(y = Function_Class,
                                'violetred4', 'dodgerblue4', 'plum3'))
 ```
 
-
+From the visualization, it appears that the enzyme proteins have the most observations in the dataset, followed by “other” functional proteins at the second highest observations. Structural proteins have the least amount of observations in the dataset, followed by signaling proteins at the second lowest. There is a dramatic difference in count between the most common functional protein in this dataset, enzymes, and the least common, structurals.
 
 #### Distribution of Family Size
 
 ```{r boxplot-fam_size}
 ggplot(proteins_train, aes(x = foldseek_family_size)) + 
   geom_boxplot(fill = 'violetred4') + 
-  labs(x = "Family Size",
+  labs(x = "Family Size (count)",
        y = NULL, 
-       title = "Distribution of Family Size of Protein Structures") + 
+       title = "Distribution of Family Size (count) of Protein Structures") + 
   theme_minimal() +
   theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
@@ -241,6 +258,8 @@ proteins_train %>%
             max_size = max(foldseek_family_size),
             min_size = min(foldseek_family_size))
 ```
+
+The distribution of family size is symmetrical, if slightly right-skewed, with some high outliers. The distribution has a median family size of 500 similar matches for a specified protein structure; the spread of the distribution (when looking at IQR) is 735 matches.
 
 
 #### Distribution of Compactness
@@ -268,6 +287,7 @@ proteins_train %>%
             min_compactness = min(compactness))
 ```
 
+The distribution of compactness is somewhat symmetrical, if slightly right-skewed, with several outliers on both sides of the distribution; the median compactness ratio/proportion (it is unclear how it was measured in the original dataset) is 2.96, with a spread (in terms of IQR) of 0.86; visually, its spread is smaller compared to the IQR (spread) of family size.
 
 #### Distribution of Contact Density in VDW Radii of Atoms
 
@@ -292,10 +312,13 @@ proteins_train %>%
             min_contact_dn_vdw = min(contact_density_vdw))
 ```
 
+The distribution of contact density (in terms of VDW Radii of an atom) is right-skewed with high outliers on both sides of the distribution, but more following the right tail of the plot; the median contact density (in terms of VDW Radii) is 2.81, with a spread (in terms of IQR) of 0.44; visually, its spread is smaller compared to the IQR (spread) of family size and compactness.
+
+**Note!** I decided to analyze contact density using the VDW radii of atoms calculation (which uses angstrom as units), just because this calculation accounts for the sizes and repulsion forces between different atoms within a protein structure, whereas the other contact density measurements are arbitrary distances between separate “close” atoms and “farther away” atoms; additionally, four different measurements of contact density is unneccessary (in this instance) and can quickly clutter visualizations and graphs further on.
 
 #### Distribution of Surface Irregularity
 
-```{r warning=FALSE, boxplot-surf_dist_stddev}
+```{r boxplot-surf_dist_stddev, warning=FALSE}
 ggplot(proteins_train, aes(x = Surface_Dist_StdDev)) + 
   geom_boxplot(fill = 'violetred4') + 
   labs(x = "Distance (Std Dev)",
@@ -316,7 +339,7 @@ proteins_train %>%
             min_dist_stddev = min(Surface_Dist_StdDev, na.rm = TRUE))
 ```
 
-
+The distribution of surface irregularity (in terms of core-to-surface distance standard deviation) is right-skewed with high outliers on the right end of the plot; the median distance standard deviation is 6.36, with a spread (in terms of IQR) of 3.33; visually, its spread is smaller compared to the IQR (spread) of family size.
 
 #### Distribution of Length
 
@@ -341,6 +364,7 @@ proteins_train %>%
             min_length = min(length_full))
 ```
 
+The distribution of length (in terms of number of amino acids in the sequence) is right-skewed with high outliers on the right end of the plot, and one extremely high outlier (4128 amino acids); the median length of a protein structure is 284 amino acids, with a spread (in terms of IQR) of 205 amino acids; visually, its spread is smaller compared to the IQR (spread) of family size, compactness, and core-to-surface distance standard deviation.
 
 #### Distribution of Intrasubunit Hydrogen Bonds
 
@@ -365,7 +389,7 @@ proteins_train %>%
             min_hbonds = min(Intrasubunit_HBonds))
 ```
 
-
+The distribution of intrasubunit hydrogen bonds is right-skewed with several high outliers on the right end of the plot; the median amount of hydrogen bonds of a protein structure is 260 bonds, with a spread (in terms of IQR) of 293 bonds; visually, its spread is smaller compared to the IQR (spread) of family size, but slightly larger than the other analyzed variables above.
 
 #### Size of Protein by Oligomeric State
 
@@ -383,6 +407,7 @@ ggplot(proteins_train, aes(x = length_full,
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
 ```
 
+From this visualization, it appears that the Monomer, Homodimer, and Homotetramer subunit types all have roughly similar median lengths (measured in number of amino acids) of their structures, with the Homotrimer type appearing to have the lowest median length. The Monomer type appears to have the largest spread when looking at IQR, while the three other subunit distributions appear to have roughly similar spreads when looking at IQR. All distributions are right-skewed and have several outliers, with the Monomer distribution having an extremely high outlier.
 
 ```{r sum-stats-subunit_length, echo=TRUE}
 proteins_train %>% 
@@ -395,7 +420,7 @@ proteins_train %>%
             min_length = min(length_full))
 ```
 
-
+The above summary statistics support these conclusions, as the Homotrimer type has the lowest median structure length at 236 amino acids per protein structure and the smallest spread across the four types with an IQR of 157. While the subunit types do have roughly similar median protein structure lengths, the Homotetramer type has the highest median length at 309 amino acids per protein structure. The Monomer type has the largest spread across the four types with an IQR of 222. We can identify the Monomer type’s extreme outlier to be a protein structure of 4,218 amino acids.
 
 #### Surface Area Across Oligomeric State
 
@@ -414,7 +439,7 @@ ggplot(proteins_train, aes(x = surface_area,
   scale_fill_manual(values = c('maroon', 'dodgerblue4', 'lightskyblue2', 'palevioletred3'))
 ```
 
-
+From this visualization, it appears the Homotetramer type has the highest median surface area and largest spread (when looking at IQR) compared to the other subunit types, and the Monomer type appears to have the lowest median surface area and the lowest spread (when looking at IQR). All distributions are right-skewed with several outliers; the Homodimer and Monomer distributions seem to have extremely high outliers as well.
 
 ```{r sum-stats-subunit-surfarea}
 proteins_train %>% 
@@ -427,7 +452,7 @@ proteins_train %>%
             min_sf = min(surface_area))
 ```
 
-
+The summary statistics above support these conclusions; the Homotetramer type has the highest median surface area at 27,553.07 angstrom squared, as well as the largest spread (when looking at IQR) at 13,893.88 angstrom squared. The Monomer type has the lowest median surface area at 10,941.3 angstrom squared and the lowest spread (IQR) as well, at 6,678.40 angstrom squared; we can also identify its extremely high outlier as a surface area of 103,518.54 angstrom squared.
 
 #### Surface Irregularity Across Oligomeric State
 
@@ -447,6 +472,7 @@ ggplot(proteins_train, aes(x = Surface_Dist_StdDev,
   scale_fill_manual(values = c('maroon', 'dodgerblue4', 'lightskyblue2', 'palevioletred3'))
 ```
 
+From this visualization, it appears that the Homodimer type has the highest median standard deviation of core-to-surface distance, but seems to have a roughly similar spread (in terms of IQR) to the Monomer type. The Monomer type, interestingly, appears to have the lowest median core-to-surface distance standard deviation, though its median seems to be similar to the Homotrimer types’ median. All distributions are right-skewed with several outliers, with the Homodimer and Homotrimer (and potentially even the Homotetramer) distributions having extremely high outliers.
 
 ```{r sum-stats-subunit-stddev_dist}
 proteins_train %>% 
@@ -459,7 +485,7 @@ proteins_train %>%
             min_sf = min(Surface_Dist_StdDev, na.rm = TRUE))
 ```
 
-
+The summary statistics seem to support these conclusions; the Homotetramer type has the highest median standard deviation of core-to-surface distance at 6.04 angstrom, and the Monomer type has the lowest median distance standard deviation across the four types at 5.31 angstrom. Interestingly, the Homotrimer has the smallest spread in this table (IQR) at 1.85 angstrom. 
 
 #### Oligomeric State by Protein Function
 
@@ -476,8 +502,7 @@ ggplot(proteins_train, aes(y = Function_Class,
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'palevioletred3', 'dodgerblue4')) 
 ```
 
-
-
+From this visualization, it appears that the Monomer subunit group makes up the largest proportion across all functional protein classes, with the Signaling functional protein appearing to have the highest proportion of the Monomer subunit type. The Homodimer and Homotrimer subunit types make up a minimal proportion of functional proteins compared to the Monomer and Homodimer types; it is difficult to tell between them which as the lowest proportions, but it appears Enzymes have the highest proportion of the Homotetramer subunit type.
 
 #### Family Size Across Oligomeric State
 
@@ -496,6 +521,7 @@ ggplot(proteins_train, aes(x = foldseek_family_size,
   scale_fill_manual(values = c('maroon', 'lightskyblue2', 'dodgerblue4', 'palevioletred3'))
 ```
 
+From this visualization,it appears that the Homotetramer type has the highest median count of family size (or amount of similarly-structured proteins) with the smallest spread (when looking at IQR). The Monomer type has the lowest median count of family size across the four distributions, but has the largest spread when looking at IQR. The Homotrimer and Homodimer types appear to have roughly similar median counts, but the Homodimer distribution has a larger spread than the Homotrimer when looking at IQR; it appears the Homodimer type has the largest spread (IQR) across the four distributions. All types are left-skewed distributions with the exception of the Monomer type distribution, which is right-skewed with several outliers. The Homotetramer type distribution also has low outliers.
 
 ```{r sum-stats-fam_size-subunit}
 proteins_train %>% 
@@ -508,8 +534,9 @@ proteins_train %>%
             min_fam_size = min(foldseek_family_size))
 ```
 
+The above summary statistics support these conclusions; the Homotetramer type has the highest median count of family size at 910 similar protein structures, but has the smallest spread (IQR) at 380 similar matches. The Monomer type has the lowest median count of family size at 282 similar matches. The Homodimer type has the largest spread (IQR) at 688 similar matches.
 
-#### **Analysis of Association Between Variables Using Regression Models**
+#### **Analysis of Association Between Variables**
 
 ##### **Family Size by Length**
 
@@ -518,18 +545,20 @@ proteins_train %>%
   ggplot(proteins_train, mapping = aes(x = length_full, 
                                y = foldseek_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
-  labs(x = "Length of Structure",
-       y = "Family Size (n)", 
-       title = "Relationship Between Length of Protein Structure and Family Size") + 
+  labs(x = "Length of Structure (count of amino acids)",
+       y = "Family Size (count)", 
+       title = "Relationship Between Length of Protein Structure and Family Size (Count)",
+       subtitle = "Length Measured in Amount of Amino Acids in Subunit") + 
   theme_minimal()
 ```
 
 
-```{r}
+```{r log-family-size}
 proteins_train <- proteins_train %>% 
   mutate(log_family_size = round(log(foldseek_family_size), digits = 4))
 ```
 
+From this visualization, there is no visible linear relationship between the length of a protein structure (in count of amino acids in the structure) and family size (in count of matched proteins). However, the distribution of family size displayed several outliers that could be skewing the distribution, specifically some outliers over 2000 amino acids in length; perhaps a log transformation could improve the shape of the plot and show a more linear relationship, as well as filtering out the outliers over 2000 amino acids. In case of more response variables that show non-linear relationships, the variable created taking the log of the `foldseek_family_size` variable is saved to the dataset as `log_family_size`. 
 
 ```{r filtrd-mono-scatterplot}
 proteins_train_filtrd <- proteins_train %>% 
@@ -538,12 +567,13 @@ ggplot(proteins_train_filtrd, mapping = aes(x = length_full,
                                        y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Length of Structure (in amount of amino acids)",
-       y = "Log(Count) of Family Size", 
-       title = "Log(Count) of Family Size of Protein Structures by Length of Sequence",
+       y = "Log(Family Size)", 
+       title = "Log(Family Size) of Protein Structures by Length",
        subtitle = "For Length < 2000 amino acids in the sequence") + 
   theme_minimal()  
 ```
 
+From this visualization, the relationship between structure length and family size shows a potentially linear association, but a very weak one. 
 
 ##### Family Size by Surface Irregularity 
 
@@ -552,53 +582,61 @@ ggplot(proteins_train_filtrd, mapping = aes(x = length_full,
 ggplot(proteins_train_filtrd, mapping = aes(x = Surface_Dist_StdDev, 
                                y = foldseek_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
-  labs(x = "Standard Deviation (angstrom)",
+  labs(x = "Avg. Standard Deviation (angstrom)",
        y = "Family Size (Count)", 
-       title = "Relationship Between Surface Irregularity of Protein Structure and Family Size") + 
+       title = "Relationship Between Surface Irregularity (Angstrom) and Family Size",
+       subtitle = "Surface Irregularity Defined as Avg. Standard Deviation of Core-to-Surface Distance (Angstrom)") + 
   theme_minimal() 
 ```
 
-```{r}
+From this visualization, there is no visible linear relationship between the standard deviation of core-to-surface distance of a protein (in angstrom) and family size (in count of matched proteins). However, the distribution of family size displayed several outliers that could be skewing the distribution, specifically some outliers over 30 angstrom; perhaps a log transformation could improve the shape of the plot and show a more linear relationship, as well as filtering out the outliers over 30 angstrom.
+
+```{r log-scatter-fam_size-surf_irrg}
 proteins_train_filtrd <- proteins_train %>% 
   filter(Surface_Dist_StdDev < 30) 
 ggplot(proteins_train_filtrd, mapping = aes(x = Surface_Dist_StdDev, 
                                y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
-  labs(x = "Standard Deviation of Surface Distance (angstrom)",
-       y = "Log(Count) of Family Size", 
-       title = "Family Size (Count) of Protein Structures by Surface Irregularity of Structure",
+  labs(x = "Standard Deviation (angstrom)",
+       y = "Log(Family Size)", 
+       title = "Log(Family Size) of Protein Structures by Surface Irregularity",
        subtitle = "For Standard Deviation < 30 angstrom") + 
   theme_minimal() 
 ```
 
+From this visualization, the relationship between core-to-surface standard deviation and family size still does not show a linear association.
+
 ##### Family Size by Contact Density
 
-```{r}
+```{r contact_den-scatter}
   ggplot(proteins_train_filtrd, mapping = aes(x = contact_density_vdw, 
                                y = foldseek_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
-  labs(x = "Contact Density",
+  labs(x = "Contact Density Ratio",
        y = "Family Size (Count)", 
-       title = "Relationship Between Contact Density of Protein Structure and Family Size") + 
+       title = "Relationship Between Contact Density Ratio of Protein Structure and Family Size",
+       subtitle = "Contact Density Defined as Avg. Amount of Residue-Residue Contacts/Total Residues") + 
   theme_minimal() 
 ```
 
+From this visualization, there is no visible linear relationship between the contact density (average amount of residue-residue contacts in protein subunit) and family size (in count of matched proteins). However, the distribution of family size displayed several outliers that could be skewing the distribution, specifically some outliers below an average of 1 residue-residue contact. A log transformation could improve the shape of the plot and show a more linear relationship, but filtering out the outliers below an average of 1 residue-residue contact per subunit would not be representative of certain monomers, and could affect predictive accuracy of the model.
 
-```{r}
+```{r log-contact_den-scatter}
 ggplot(proteins_train_filtrd, mapping = aes(x = contact_density_vdw, 
                                        y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
-  labs(x = "Contact Density",
-       y = "Log(Count) of Family Size", 
-       title = "Relationship Between Contact Density of Protein Structure and Log(Count) of Family Size") + 
+  labs(x = "Contact Density Ratio",
+       y = "Log(Family Size)", 
+       title = "Relationship Between Average Contact Density and Log(Family Size)",
+       subtitle = "Contact Density Defined as Avg. Amount of Residue-Residue Contacts/Total Residues") + 
   theme_minimal()
 ```
 
-
+From this visualization, there is a very weak to no visible linear relationship between the average contact density of a protein subunit and log family size (in count of matched proteins). 
 
 ##### Family Size by Surface Area-to-Volume Ratio
 
-```{r}
+```{r surf_area_vol_ratio-scatter}
 ggplot(proteins_train_filtrd, mapping = aes(x = surf_area_vol_ratio, 
                                y = foldseek_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
@@ -608,10 +646,11 @@ ggplot(proteins_train_filtrd, mapping = aes(x = surf_area_vol_ratio,
   theme_minimal() 
 ```
 
+From this visualization, there is no visible linear relationship between the surface area-to-volume ratio in a protein subunit and family size (in count of matched protein structures). While there are several outliers in the distribution, filtering them out could cause low predictive accuracy for a model predicting values for larger homotetramers/homotrimers.
 
 ##### Family Size by Compactness
 
-```{r}
+```{r compactness-scatter}
 ggplot(proteins_train_filtrd, mapping = aes(x = compactness, 
                                y = foldseek_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
@@ -621,23 +660,25 @@ ggplot(proteins_train_filtrd, mapping = aes(x = compactness,
   theme_minimal() 
 ```
 
+From this visualization, there is no visible linear relationship between the compactness of a protein and family size (in count of matched protein structures). Due to high outliers on the right tail of the distribution, a log transformation can better help evaluate if there is a linear relationship between the two variables.
 
-```{r}
+```{r log-compactness-scatter}
 proteins_train_filtrd <- proteins_train_filtrd %>% 
   filter(compactness < 7) 
 ggplot(proteins_train_filtrd, mapping = aes(x = compactness, 
                                y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Compactness",
-       y = "Log(Count) of Family Size", 
-       title = "Relationship Between Compactness and Log(Count) of Family Size") + 
+       y = "Log(Family Size)", 
+       title = "Relationship Between Compactness and Log(Family Size)") + 
   theme_minimal() 
 ```
 
+Looking at this visualization, there appears to be a potentially weak linear relationship between compactness and log(family size). 
 
 ##### Family Size by Intrasubunit Hydrogen Bonds
 
-```{r}
+```{r intrasubunit-scatter}
 ggplot(proteins_train_filtrd, mapping = aes(x = Intrasubunit_HBonds, 
                                y = foldseek_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
@@ -647,132 +688,228 @@ ggplot(proteins_train_filtrd, mapping = aes(x = Intrasubunit_HBonds,
   theme_minimal() 
 ```
 
+From this visualization, there is no visible linear relationship between the amount of intrasubunit hydrogen bonds in a protein and family size (amount of matched protein structures). Due to high outliers on the right tail of the distribution, a log transformation can better help evaluate if there is a linear relationship between the two variables.
 
-```{r}
+```{r log-intrasubunit-scatter}
 proteins_train_filtrd %>% 
   ggplot(proteins_train_filtrd, mapping = aes(x = Intrasubunit_HBonds, 
                                y = log_family_size)) + 
   geom_point(color = 'violetred4', alpha = 0.5) + 
   labs(x = "Intrasubunit Hydrogen Bonds (Count)",
-       y = "Log(Count) of Family Size", 
-       title = "Relationship Between Intrasubunit Hydrogen Bonds and Family Size") + 
+       y = "Log(Family Size)", 
+       title = "Relationship Between Intrasubunit Hydrogen Bonds and Log(Family Size)") + 
   theme_minimal() 
 ```
 
-
+From this visualization, there is a very weak to no visible linear relationship between the aamount of intrasubunit hydrogen bonds in a protein and log(family size). 
 
 ##### **Building Linear Regression Model**
 
-```{r}
+To build a predictive model for a quantitative response variable, `log_family_size` (number of structural matches to a specified protein), with both categorical and quantitative predictor variables, I decided to use a linear regression model. Additionally, while the relationship between the selected predictor variables analyzed above (length, surface area-to-volume ratio, contact density, etc.) showed very weak to no linear association with `log_family_size`, one or more of the predictors could potentially be significant in the presence of other variables that are being accounted for, i.e., being held constant. Therefore, a multivariate regression model should first be generated, where the p-values can be evaluated for each predictor variable.
+
+For the first linear regression model, `m_logffs_filtrd`, $\hat{y}$ = `log_family_size`; for the predictor variables, some variables were added that were not previously analyzed individually, in order to not exclude any important variables that could have a significant affect on the model. Besides `length_full`, `compactness`, `surf_area_vol_ratio`, `Intrasubunit_HBonds`, `contact_density_vdw`, `Surface_Dist_StdDev`, and `oligomeric_state`, `core_hydrophobicity` was added, along with `sym` and `Function_Class`. 
+
+```{r releveling-sym}
+# Making sure that the symmetry of the proteins is in order of increasing subunit complexity, as Monomer is baseline
+proteins_train_filtrd <- proteins_train_filtrd %>% 
+  mutate(sym = fct_relevel(sym, "NPS", "C2", "C3", "C4", "D2")) 
+```
+
+```{r first-regression-model, echo=TRUE}
 m_logffs_filtrd <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
                       + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity 
                       + Surface_Dist_StdDev + sym + oligomeric_state + Function_Class, 
                       data = proteins_train_filtrd)
+```
+
+```{r tidy-1st-regression-model}
 tidy(m_logffs_filtrd)
 ```
 
-```{r}
+
+From this model, it appears that the *C3* and *C4* symmetries are not significant contributors to the linear model, with the *Homotetramer* oligomeric state showing no significance either, compared to the baseline of a Monomer with "NPS" symmetry (Non-Point Symmetry) with "Binding" function. 
+
+```{r glance-model-1, include=FALSE}
 glance(m_logffs_filtrd)
 ```
 
+The adjusted R squared of this model is 0.3377 (33.77%) with an AIC of 55,987.63; before moving forward to see if adding any predictors can increase the adjusted R squared and/or decrease the AIC, the residual plot of the model must be checked in order to assess if there are any patterns or fan shapes that would indicate that the model missed something in the data.
 
-```{r}
+```{r residual-plot-model_1}
 augment(m_logffs_filtrd) %>% 
   ggplot(m_logffs_filtrd, mapping = aes(x = .fitted, y = .resid)) +
   geom_point(color = 'violetred4', alpha = 0.5) +
   geom_hline(yintercept = 0, color = 'black', lty = 2) +
-  labs(x = "Predicted Family Size", y = "Residuals") + 
+  labs(x = "Predicted Log(Family Size)", 
+       y = "Residuals",
+       title = "Residual Plot of Predicted Log(Family Size)") + 
   theme_minimal()
 ```
 
+Looking at the residual plot, there is a clear negative linear trend, suggesting that as predicted log(family size) increases, the residuals decrease, eventually reaching a point where there are no positive residuals at all. This could indicate an issue with independence between variables, and would therefore not be a reliable model to use when making inferences about associations between variables in the dataset. However, the model could still be a relatively reliable when generating predicted values. 
 
+For the updated linear regression model, adding in `contact_density_3.5A`, `contact_density_4A`, `contact_density_4.5A` as predictors that could potentially have a significant affect on the model instead of having `contact_density_vdw` as the singular measurement of a proteins' density.
 
-```{r}
+##### **Second Linear Regression Model**
+
+```{r second-regression-model, echo=TRUE}
 m_logffs_filtrd2 <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
                       + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity 
                       + Surface_Dist_StdDev + sym + oligomeric_state + Function_Class 
                       + contact_density_3.5A + contact_density_4A + contact_density_4.5A, 
                       data = proteins_train_filtrd)
+```
+
+```{r tidy-2nd-regression-model}
 tidy(m_logffs_filtrd2)
 ```
 
-```{r}
+
+The variables `contact_density_3.5A`, `contact_density_4A`, and `contact_density_4.5A` all had significant p-values when added to the model, with `contact_density_3.5A` and `contact_density_4.5A` appearing to decrease as log(family size) increases, and `contact_density_4A` increasing as log(family size) increases. The "C3" and "C4" symmetries still showing non-significant p-values. Additionally, the predictor `Intrasubunit_HBonds` showed a lowered p-value that dropped into becoming non-significant, which is something to keep in mind when continuing to add variables to the model. 
+
+
+```{r glance-model-2, include=FALSE}
 glance(m_logffs_filtrd2)
 ```
 
+This model shows an increased adjusted R squared compared to the previous model; 0.3391 (33.91%) compared to 0.3377 (33.77%), respectively, with a decreased AIC of 55,952.19 compared to 55,987.63 from the first model. This increase in adjusted R squared and decrease in AIC when the predictors `contact_density_3.5A`, `contact_density_4A`, and `contact_density_4.5A` are added indicates a more reliable model, relative to the first one. 
 
-```{r}
+```{r residual-plot-model_2}
 augment(m_logffs_filtrd2) %>% 
   ggplot(m_logffs_filtrd2, mapping = aes(x = .fitted, y = .resid)) +
   geom_point(color = 'violetred4', alpha = 0.5) +
   geom_hline(yintercept = 0, color = 'black', lty = 2) +
-  labs(x = "Predicted Family Size", y = "Residuals") + 
+  labs(x = "Predicted Log(Family Size)", 
+       y = "Residuals",
+       title = "Residual Plot of Predicted Log(Family Size)") + 
   theme_minimal()
 ```
 
+However, there is still a clear negative linear trend in the residual plot, indicating continued issues with independence between variables.
 
-```{r}
+##### **Third Linear Regression Model**
+
+Adding another predictor variable could potentially increase the adjusted R squared and decrease the AIC; like in the case of `contact_density_vdw`, incorporating a variable that had a clearer method of being calculated could better help assess how it affects the model and influences the other predictor variables. In this instance, adding in `compactness_residues`, calculated by dividing the number of core residues in a protein by the total number of core and surface residues (with the reasoning that observations with a higher proportion/value were more "compact", relative to the other observations) in the protein, could provide a clearer way of evaluating whether a measure of "compactness" is a significant contributor to the model in the presence of the other variables. 
+
+```{r third-regression-model, echo=TRUE}
 m_logffs_filtrd3 <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
                       + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity 
                       + Surface_Dist_StdDev + sym + oligomeric_state + Function_Class 
                       + contact_density_3.5A + contact_density_4A + contact_density_4.5A 
                       + compactness_residues, 
                       data = proteins_train_filtrd)
+```
+
+```{r tidy-3rd-regression-model}
 tidy(m_logffs_filtrd3)
 ```
 
-```{r}
+The variable `compactness_residues` has a significant p-value when added to the model, and appears to increase as log(family size) increases. The "C3" and "C4" symmetries still showing non-significant p-values, along with *Homotetramers* (`Intrasubunit_HBonds` has a significant p-value in this model). 
+
+```{r glance-regression-model_3, include=FALSE}
 glance(m_logffs_filtrd3)
 ```
 
-```{r}
+This model shows an increased adjusted R squared compared to the previous model; 0.3472 compared to 0.3391, respectively, with a decreased AIC of 55,725.84 compared to 55,952.19 from the second model. This increase in adjusted R squared and decrease in AIC when the predictor `compactness_residues` is added indicates a more reliable model, relative to the first and second one. 
+
+
+```{r residual-plot-model_3}
+augment(m_logffs_filtrd3) %>% 
+  ggplot(m_logffs_filtrd3, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(color = 'violetred4', alpha = 0.5) +
+  geom_hline(yintercept = 0, color = 'black', lty = 2) +
+  labs(x = "Predicted Log(Family Size)", 
+       y = "Residuals",
+       title = "Residual Plot of Predicted Log(Family Size)") + 
+  theme_minimal()
+```
+
+Unfortunately, there is still a clear negative linear trend in the residual plot, indicating continued issues with independence between variables.
+
+##### **Fourth Linear Regression Model**
+
+```{r fourth-regression-model, echo=TRUE}
 m_logffs_filtrd4 <- lm(log_family_size ~ length_full + compactness + surf_area_vol_ratio 
                       + Intrasubunit_HBonds + contact_density_vdw + core_hydrophobicity 
                       + Surface_Dist_StdDev + sym + oligomeric_state + Function_Class 
                       + contact_density_3.5A + contact_density_4A + contact_density_4.5A 
                       + compactness_residues + compactness_surfarea + compactness_vdwvolume, 
                       data = proteins_train_filtrd)
+```
+
+```{r tidy-4th-regression-model}
 tidy(m_logffs_filtrd4)
 ```
 
-```{r}
+The predictor variable `compactness_surfarea` has a significant p-value when added to the model, and appear to increase as log(family size) increases, whereas `compactness_vdwvolume` does not. The "C3" and "C4" symmetries still show non-significant p-values, along with *Homotetramers*. 
+
+```{r glance-4th-regression-model, include=FALSE}
 glance(m_logffs_filtrd4)
 ```
 
+This model shows an increased adjusted R squared compared to the previous model; 0.3475 compared to 0.3472, respectively, with a decreased AIC of 55,717.95 compared to 55,725.84 from the third model. This increase in adjusted R squared and decrease in AIC when the predictor `compactness_residues` is added indicates a more reliable model, relative to the first, second, and third one. 
+
+```{r residual-plot-model_4}
+augment(m_logffs_filtrd4) %>% 
+  ggplot(m_logffs_filtrd4, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(color = 'violetred4', alpha = 0.5) +
+  geom_hline(yintercept = 0, color = 'black', lty = 2) +
+  labs(x = "Predicted Log(Family Size)", 
+       y = "Residuals",
+       title = "Residual Plot of Predicted Log(Family Size)") + 
+  theme_minimal()
+```
+
+Unfortunately, there is still a clear negative linear trend in the residual plot, indicating continued issues with independence between variables.
+
+Any addition of any of the other variables in the dataset would not be necessary, as the remaining variables are identifier variables, or variables that are redundant to add, such as `core_residues` and `surface_residues`, both of which were used to calculate a predictor in the model. Therefore, with all variables added that seem to be necessary and significant to the model, backwards stepwise selection can be used to find the "best" model. 
 
 ##### **Backwards Stepwise Selection Model**
 
-```{r}
+```{r backwards-stepwise-model, include=FALSE}
 m_logffs_final <- MASS::stepAIC(m_logffs_filtrd4, direction = "backward")
 ```
 
-```{r}
+From backwards stepwise model selection, the model with the lowest AIC relative to the other potential models excludes the `compactness_vdwvolume` predictor, resulting in an AIC of 3108.22 compared to the AIC of the model with no excluded variables, which is 3110.22. Therefore, the model with the AIC of 3108.22 is the final selected model for generating predicted values (as inferences about the associations between predictors would not be reliable according to the residual plots).
+
+```{r tidy-backwards-stepwise-model}
+tidy(m_logffs_final) %>% 
+  select(term, p.value)
+```
+
+
+```{r residual-plot-backstep-model}
 augment(m_logffs_final) %>% 
   ggplot(m_logffs_final, mapping = aes(x = .fitted, y = .resid)) +
   geom_point(color = 'violetred4', alpha = 0.5) +
   geom_hline(yintercept = 0, color = 'black', lty = 2) +
-  labs(x = "Predicted Family Size", y = "Residuals") + 
+  labs(x = "Predicted Log(Family Size)", 
+       y = "Residuals",
+       title = "Residual Plot of Predicted Log(Family Size)") + 
   theme_minimal()
 ```
 
-
-```{r}
-tidy(m_logffs_final) %>% 
-  select(term, estimate) %>%
-  mutate(estimate_exp = exp(estimate))
-```
-
+For the final selected model, the residual plot still shows a clear negative linear trend, with residuals decreasing as predicted values of log(family size) increases.
 
 ##### **Calculating RMSE for Training and Testing Data**
 
-```{r}
+Root mean squared error is a measure of predictive accuracy, particularly for models with quantitative response variables; therefore, to evaluate the predictive accuracy of the final selected model for this data, the RMSE was calculated for both the training dataset (`proteins_train`) and the testing, or validation, dataset (`proteins_test`).
+
+```{r rmse-training_data, include=FALSE}
 pred_sel <- predict(m_logffs_final, proteins_train_filtrd)
-sqrt(mean((proteins_train_filtrd$foldseek_family_size - pred_sel)^2))
+sqrt(mean((log(proteins_train_filtrd$foldseek_family_size) - pred_sel)^2))
 ```
 
-```{r}
+The calculated log RMSE for the `proteins_train` dataset is 1.0859. Re-scaling the value back to its original scale by taking the exponent of the value results in a RMSE of 2.9622.
+
+```{r rmse-testing_data, include=FALSE}
 test_pred_sel <- predict(m_logffs_final, proteins_test)
-sqrt(mean((proteins_test$foldseek_family_size - test_pred_sel)^2))
+sqrt(mean((log(proteins_test$foldseek_family_size) - test_pred_sel)^2))
 ```
 
+The calculated log RMSE for the `proteins_test` dataset is 1.0826. Re-scaled to the original scale, the RMSE is 2.9524. 
+
+## Conclusion
+
+The overarching research question that was originally introduced aimed to determine what properties of proteins contributed to high mutational robustness within the protein, where mutational robustness was defined as a protein's resistance to structural collapse after variations to its sequence(s). To quantify mutational robustness, the researchers behind the dataset defined it to be the amount of structural matches of a particular protein (found using the Foldseek software tool), with the reasoning that if a certain protein structure had many different matches across a range of functions with varied sequences, that particular structure was robust. Some of the variables analyzed were protein subunit length (amount of amino acids in the subunit), contact density, internal packing (compactness), surface irregularity, and amount of intrasubunit hydrogen bonds within the protein, against the log of family size to evaluate whether there was a linear relationship between them. Individually, most of the variables did not show a linear association with family size, even after doing a log transformation on family size (due to outliers and skewedness); nevertheless, linear regression models were fitted in the aim of assessing the significance of predictor variables in the model in the presence of the other variables. The model that had the lowest AIC, selected using backwards stepwise model selection, was the model with the predictors `length_full`, `compactness`, `surf_area_vol_ratio`, `Intrasubunit_HBonds`, `contact_density_vdw`, `core_hydrophobicity`, `Surface_Dist_StdDev`, `sym`, `oligomeric_state`, `Function_Class`, `contact_density_3.5A`, `contact_density_4A`, `contact_density_4.5A`, `compactness_residues`, `compactness_surfarea`, suggesting that, relative to other potential models including these variables and others such as `compactness_vdwvolume`, these selected predictor variables all had significant contributions to the model, and therefore potentially to a protein structure's mutational robustness. However, this is a very broad conclusion, and does not evaluate the *interaction* of these variables with one another and how they would affect a linear regression model; additionally, inferences about the associations between these variables are not reliable, as residual plots of the model(s) showed a clear negative linear trend, indicating an issue with independence between variables. An investigation into the interactions of these variables and their affect on a regression model would improve the analysis of this research question. However, the predictive accuracy of the model is promising; after calculating the RMSE of the model for both the training and testing dataset, the difference was small at 2.9622 and 2.9524, respectively. In conclusion, while the predictive accuracy of the model shows encouraging results, the reliability and accuracy of the model in making inferences about the associations between predictor variables requires more experimenting and refining. 
 
